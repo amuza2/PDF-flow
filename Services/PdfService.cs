@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
 using PdfSharp.Pdf;
@@ -36,8 +37,24 @@ public class PdfService : IPdfService
                 };
             });
         }
-        catch
+        catch (PdfReaderException ex)
         {
+            LogOperationError("OpenDocument", filePath, ex);
+            return null;
+        }
+        catch (IOException ex)
+        {
+            LogOperationError("OpenDocument", filePath, ex);
+            return null;
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            LogOperationError("OpenDocument", filePath, ex);
+            return null;
+        }
+        catch (Exception ex)
+        {
+            LogOperationError("OpenDocument", filePath, ex);
             return null;
         }
     }
@@ -68,8 +85,24 @@ public class PdfService : IPdfService
                 return pages;
             });
         }
-        catch
+        catch (PdfReaderException ex)
         {
+            LogOperationError("GetPages", filePath, ex);
+            return new List<PageInfo>();
+        }
+        catch (IOException ex)
+        {
+            LogOperationError("GetPages", filePath, ex);
+            return new List<PageInfo>();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            LogOperationError("GetPages", filePath, ex);
+            return new List<PageInfo>();
+        }
+        catch (Exception ex)
+        {
+            LogOperationError("GetPages", filePath, ex);
             return new List<PageInfo>();
         }
     }
@@ -102,8 +135,24 @@ public class PdfService : IPdfService
                 return true;
             });
         }
-        catch
+        catch (PdfReaderException ex)
         {
+            LogOperationError("RotatePage", filePath, ex);
+            return false;
+        }
+        catch (IOException ex)
+        {
+            LogOperationError("RotatePage", filePath, ex);
+            return false;
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            LogOperationError("RotatePage", filePath, ex);
+            return false;
+        }
+        catch (Exception ex)
+        {
+            LogOperationError("RotatePage", filePath, ex);
             return false;
         }
     }
@@ -127,8 +176,24 @@ public class PdfService : IPdfService
                 return true;
             });
         }
-        catch
+        catch (PdfReaderException ex)
         {
+            LogOperationError("DeletePage", filePath, ex);
+            return false;
+        }
+        catch (IOException ex)
+        {
+            LogOperationError("DeletePage", filePath, ex);
+            return false;
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            LogOperationError("DeletePage", filePath, ex);
+            return false;
+        }
+        catch (Exception ex)
+        {
+            LogOperationError("DeletePage", filePath, ex);
             return false;
         }
     }
@@ -144,10 +209,31 @@ public class PdfService : IPdfService
                 return true;
             });
         }
-        catch
+        catch (PdfReaderException ex)
         {
+            LogOperationError("SaveDocument", $"{filePath} -> {outputPath}", ex);
             return false;
         }
+        catch (IOException ex)
+        {
+            LogOperationError("SaveDocument", $"{filePath} -> {outputPath}", ex);
+            return false;
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            LogOperationError("SaveDocument", $"{filePath} -> {outputPath}", ex);
+            return false;
+        }
+        catch (Exception ex)
+        {
+            LogOperationError("SaveDocument", $"{filePath} -> {outputPath}", ex);
+            return false;
+        }
+    }
+
+    private static void LogOperationError(string operation, string target, Exception ex)
+    {
+        Trace.TraceError($"PdfService {operation} failed for '{target}'. {ex.GetType().Name}: {ex.Message}");
     }
 
     private static string GetPageSizeName(double width, double height)
