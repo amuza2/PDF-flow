@@ -1,0 +1,16 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PdfToolbox.App"
+             xmlns:local="using:PdfToolbox"
+             xmlns:material="using:Material.Styles.Themes"
+             RequestedThemeVariant="Dark">
+             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+
+    <Application.DataTemplates>
+        <local:ViewLocator/>
+    </Application.DataTemplates>
+  
+    <Application.Styles>
+        <material:MaterialTheme BaseTheme="Dark" PrimaryColor="Blue" SecondaryColor="Cyan" />
+    </Application.Styles>
+</Application>
