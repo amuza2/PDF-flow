@@ -10,7 +10,16 @@
         <local:ViewLocator/>
     </Application.DataTemplates>
   
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="/Themes/DesignTokens.axaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+    
     <Application.Styles>
         <material:MaterialTheme BaseTheme="Dark" PrimaryColor="Blue" SecondaryColor="Cyan" />
+        <StyleInclude Source="/Themes/ButtonStyles.axaml"/>
     </Application.Styles>
 </Application>

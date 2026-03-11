@@ -1,0 +1,134 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ========================================
+         BUTTON STYLES
+         ======================================== -->
+
+    <!-- Primary Button Style -->
+    <Style Selector="Button.Primary">
+        <Setter Property="Background" Value="{StaticResource AccentPrimaryBrush}"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="{StaticResource ButtonPadding}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+
+    <Style Selector="Button.Primary:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource AccentPrimaryHoverBrush}"/>
+    </Style>
+
+    <Style Selector="Button.Primary:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource AccentPrimaryActiveBrush}"/>
+    </Style>
+
+    <Style Selector="Button.Primary:disabled /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource AccentPrimaryDisabledBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+    </Style>
+
+    <!-- Secondary Button Style -->
+    <Style Selector="Button.Secondary">
+        <Setter Property="Background" Value="#3F3F46"/>
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BorderPrimaryBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="{StaticResource ButtonPadding}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+
+    <Style Selector="Button.Secondary:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#4F4F56"/>
+    </Style>
+
+    <Style Selector="Button.Secondary:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource BackgroundTertiaryBrush}"/>
+    </Style>
+
+    <Style Selector="Button.Secondary:disabled /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource BackgroundTertiaryBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource TextDisabledBrush}"/>
+    </Style>
+
+    <!-- Tertiary (Ghost) Button Style -->
+    <Style Selector="Button.Tertiary">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="{StaticResource ButtonPadding}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+
+    <Style Selector="Button.Tertiary:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource SurfaceHoverBrush}"/>
+    </Style>
+
+    <Style Selector="Button.Tertiary:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource SurfaceActiveBrush}"/>
+    </Style>
+
+    <Style Selector="Button.Tertiary:disabled /template/ ContentPresenter">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{StaticResource TextDisabledBrush}"/>
+    </Style>
+
+    <!-- Destructive Button Style -->
+    <Style Selector="Button.Destructive">
+        <Setter Property="Background" Value="{StaticResource ErrorBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource TextInverseBrush}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="{StaticResource ButtonPadding}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+
+    <Style Selector="Button.Destructive:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ErrorHoverBrush}"/>
+    </Style>
+
+    <Style Selector="Button.Destructive:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ErrorActiveBrush}"/>
+    </Style>
+
+    <Style Selector="Button.Destructive:disabled /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource WarningActiveBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource TextDisabledBrush}"/>
+    </Style>
+
+    <!-- Icon Button Style -->
+    <Style Selector="Button.Icon">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Width" Value="32"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusMedium}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+
+    <Style Selector="Button.Icon:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource SurfaceHoverBrush}"/>
+    </Style>
+
+    <Style Selector="Button.Icon:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource SurfaceActiveBrush}"/>
+    </Style>
+
+    <Style Selector="Button.Icon:disabled /template/ ContentPresenter">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{StaticResource TextDisabledBrush}"/>
+    </Style>
+
+</Styles>
