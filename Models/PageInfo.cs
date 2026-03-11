@@ -1,12 +1,27 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+
 namespace PdfToolbox.Models;
 
-public class PageInfo
+public partial class PageInfo : ObservableObject
 {
-    public int PageNumber { get; set; }
-    public double Width { get; set; }
-    public double Height { get; set; }
-    public string PageSize { get; set; } = "A4";
-    public int Rotation { get; set; }
-    public bool IsSelected { get; set; }
-    public byte[]? ThumbnailData { get; set; }
+    [ObservableProperty]
+    private int _pageNumber;
+    
+    [ObservableProperty]
+    private double _width;
+    
+    [ObservableProperty]
+    private double _height;
+    
+    [ObservableProperty]
+    private string _pageSize = "A4";
+    
+    [ObservableProperty]
+    private int _rotation;
+    
+    [ObservableProperty]
+    private bool _isSelected;
+    
+    [ObservableProperty]
+    private byte[]? _thumbnailData;
 }
