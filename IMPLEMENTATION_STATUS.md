@@ -194,17 +194,49 @@ This document tracks the implementation status of features designed in Phases 1-
   - Workspace screen: 🚧
   - Other screens: ❌
 
-**Phase 6: MVP Scope Lock**
+**Phase 6: MVP Scope Lock + Implementation**
 - Planning: 100% ✅
   - MVP features cross-referenced with UI: ✅
   - Acceptance criteria defined (62 total): ✅
   - Risk assessment (5 risks): ✅
   - Post-MVP deferred list (30+ features): ✅
   - Implementation priority order: ✅
+- Implementation: 100% ✅
+  - Installed Docnet.Core 2.6.0 + SkiaSharp 2.88.9: ✅
+  - IPdfService extended (merge, split, extract, compress, reorder, export): ✅
+  - PdfService implemented with temp-file safety: ✅
+  - Thumbnail rendering (Docnet.Core + SkiaSharp pipeline): ✅
+  - Merge workflow (MergeViewModel + MergeWindow): ✅
+  - Split workflow (SplitViewModel + SplitDialog): ✅
+  - Extract workflow (ExtractViewModel + ExtractDialog): ✅
+  - Compress workflow (CompressViewModel + CompressDialog): ✅
+  - Export workflow (ExportViewModel + ExportDialog, PDF/PNG/JPEG/Text): ✅
+  - ConfirmationDialog for destructive actions: ✅
+  - Rotation options (CW 90°, CCW 90°, 180°): ✅
+  - Shift+Click range selection: ✅
+  - Drag-and-drop page reorder: ✅
+  - Move Up/Down page reorder buttons: ✅
+  - ByteArrayToBitmapConverter for thumbnail display: ✅
+
+**Phase 7: Technical Architecture Planning**
+- Planning: 100% ✅
+  - Solution structure documented: ✅
+  - MVVM boundaries defined: ✅
+  - Service architecture documented: ✅
+  - State management approach documented: ✅
+  - Thumbnail/preview strategy documented: ✅
+  - Command handling approach documented: ✅
+  - Dialog/modal strategy documented: ✅
+  - Theming approach documented: ✅
+  - Extension points defined (OCR, batch, pipelines, plugins): ✅
+  - Progress reporting strategy defined: ✅
+  - Error handling strategy documented: ✅
+  - Module responsibility map: ✅
+  - Dependency graph: ✅
 
 ### Overall Progress
-- **Planning**: 100% (Phases 1-6 complete)
-- **Implementation**: ~35% (Core features working, MVP scope locked)
+- **Planning**: 100% (Phases 1-7 complete)
+- **Implementation**: ~75% (All MVP features implemented, architecture documented)
 
 ---
 
@@ -212,29 +244,20 @@ This document tracks the implementation status of features designed in Phases 1-
 
 ### Immediate Priorities
 
-1. **Add PDF Rendering**
-   - Install SkiaSharp.Views.Avalonia
-   - Implement thumbnail generation
-   - Display pages in center workspace
+1. **Phase 8: Application Shell Preparation**
+   - Verify view/viewmodel inventory is complete
+   - Define remaining UI polish items
+   - Prepare mock data for empty/placeholder states
 
-2. **Wire Up Page Selection**
-   - Add click event handlers
-   - Implement Ctrl+Click multi-select
-   - Implement Shift+Click range select
-   - Update visual selection styling
+2. **Phase 9: Core Workflow Verification**
+   - Test all implemented workflows end-to-end
+   - Verify keyboard shortcuts work correctly
+   - Verify drag-and-drop page reorder saves correctly
 
-3. **Implement Drag-and-Drop**
-   - File drop zone in workspace
-   - Drag-and-drop page reordering
-   - Visual feedback during drag
-
-4. **Add Keyboard Shortcuts**
-   - Ctrl+O: Open (works via menu)
-   - Ctrl+S: Save
-   - Ctrl+R: Rotate
-   - Delete: Delete page
-   - Ctrl+A: Select all
-   - Ctrl+Z: Undo
+3. **UI Polish**
+   - Add progress indicators for long operations
+   - Improve error feedback with dialogs
+   - Add context menus on page items
 
 ### Medium-Term Goals
 

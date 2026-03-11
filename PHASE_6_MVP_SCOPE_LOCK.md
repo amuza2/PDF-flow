@@ -14,15 +14,15 @@ The following features constitute the locked first release, as defined in the So
 
 | # | Feature | Planned Screen/Panel | Current Status |
 |---|---------|---------------------|---------------|
-| 1 | Import and preview PDFs | Home Screen, Document Workspace | ✅ Partially implemented (open works, preview placeholder) |
-| 2 | Merge multiple PDFs | Merge Workflow Screen | ❌ Stub only |
-| 3 | Split by range | Split Workflow Panel | ❌ Stub only |
-| 4 | Extract pages | Extract Workflow Panel | ❌ Stub only |
-| 5 | Delete pages | Document Workspace (page ops) | ✅ Implemented (service + VM + UI) |
-| 6 | Reorder pages with drag-and-drop | Pages Panel (left sidebar) | ❌ Not implemented |
-| 7 | Rotate pages | Document Workspace (page ops) | ✅ Implemented (service + VM + UI) |
-| 8 | Compress with presets | Compression Settings Dialog | ❌ Stub only |
-| 9 | Export new file | Export Dialog | ❌ Stub only |
+| 1 | Import and preview PDFs | Home Screen, Document Workspace | ✅ Implemented (open, drop, thumbnails via Docnet+SkiaSharp) |
+| 2 | Merge multiple PDFs | Merge Workflow Screen | ✅ Implemented (MergeViewModel + MergeWindow) |
+| 3 | Split by range | Split Workflow Panel | ✅ Implemented (SplitViewModel + SplitDialog) |
+| 4 | Extract pages | Extract Workflow Panel | ✅ Implemented (ExtractViewModel + ExtractDialog) |
+| 5 | Delete pages | Document Workspace (page ops) | ✅ Implemented (service + VM + UI + ConfirmationDialog) |
+| 6 | Reorder pages with drag-and-drop | Pages Panel (left sidebar) | ✅ Implemented (DnD + Move Up/Down buttons) |
+| 7 | Rotate pages | Document Workspace (page ops) | ✅ Implemented (CW 90°, CCW 90°, 180°) |
+| 8 | Compress with presets | Compression Settings Dialog | ✅ Implemented (CompressViewModel + CompressDialog) |
+| 9 | Export new file | Export Dialog | ✅ Implemented (PDF, PNG, JPEG, Text export) |
 
 ---
 
