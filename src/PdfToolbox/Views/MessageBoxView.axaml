@@ -10,41 +10,55 @@
         CanResize="false"
         ShowInTaskbar="false">
     
-    <Grid RowDefinitions="*,Auto" Background="#1E1E1E">
+    <Grid RowDefinitions="*,Auto" Background="#252525">
         <Border Grid.Row="0" Padding="32,24">
             <TextBlock Text="{Binding Message}" 
                        TextWrapping="Wrap" 
-                       FontSize="14"
-                       Foreground="#E0E0E0"
-                       VerticalAlignment="Center"/>
+                       FontSize="15"
+                       Foreground="White"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"
+                       TextAlignment="Center"/>
         </Border>
         
         <Border Grid.Row="1" 
-                Background="#2A2A2A" 
-                BorderBrush="#3A3A3A" 
+                Background="#2D2D2D" 
+                BorderBrush="#404040" 
                 BorderThickness="0,1,0,0"
                 Padding="16">
             <StackPanel Orientation="Horizontal" 
-                        HorizontalAlignment="Right" 
+                        HorizontalAlignment="Center" 
                         Spacing="12">
                 <Button Content="Save" 
-                        Classes="Primary"
-                        Width="100"
+                        Width="110"
+                        Height="32"
+                        FontSize="13"
+                        Background="#0078D4"
+                        Foreground="White"
                         Click="SaveButton_Click"
                         IsVisible="{Binding ShowSaveButton}"/>
                 <Button Content="Don't Save" 
-                        Classes="Secondary"
-                        Width="100"
+                        Width="110"
+                        Height="32"
+                        FontSize="13"
+                        Background="#3A3A3A"
+                        Foreground="White"
                         Click="DontSaveButton_Click"
                         IsVisible="{Binding ShowDontSaveButton}"/>
                 <Button Content="Cancel" 
-                        Classes="Secondary"
-                        Width="100"
+                        Width="110"
+                        Height="32"
+                        FontSize="13"
+                        Background="#3A3A3A"
+                        Foreground="White"
                         Click="CancelButton_Click"
                         IsVisible="{Binding ShowCancelButton}"/>
                 <Button Content="OK" 
-                        Classes="Primary"
-                        Width="100"
+                        Width="110"
+                        Height="32"
+                        FontSize="13"
+                        Background="#0078D4"
+                        Foreground="White"
                         Click="OkButton_Click"
                         IsVisible="{Binding ShowOkButton}"/>
             </StackPanel>
