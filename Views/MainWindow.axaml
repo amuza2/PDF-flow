@@ -246,7 +246,7 @@
                                 <StackPanel Spacing="12">
                                     <Grid ColumnDefinitions="*,Auto">
                                         <TextBlock Grid.Column="0" Text="Recent Files" FontSize="{StaticResource FontSizeHeading4}" FontWeight="{StaticResource FontWeightSemiBold}" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                        <Button Grid.Column="1" Classes="Tertiary" Content="Clear" HorizontalAlignment="Right" Click="ClearRecentFiles_OnClick"/>
+                                        <Button Grid.Column="1" Classes="Tertiary" Content="Clear" HorizontalAlignment="Right" IsEnabled="{Binding HasRecentFiles}" Click="ClearRecentFiles_OnClick"/>
                                     </Grid>
                                     <TextBlock Text="{Binding HomeRecentFilesSummary}" FontSize="{StaticResource FontSizeCaption}" Foreground="{StaticResource TextPlaceholderBrush}"/>
                                     <TextBlock Text="{Binding HomeRecentFilesSubtitle}" TextWrapping="Wrap" FontSize="{StaticResource FontSizeBodyTiny}" Foreground="{StaticResource TextTertiaryBrush}"/>
@@ -287,16 +287,18 @@
                             <Border Background="White" CornerRadius="4" Padding="32" MinWidth="420" MaxWidth="700">
                                 <StackPanel Spacing="12">
                                     <TextBlock Text="{Binding CurrentDocument.FileName}" FontSize="20" FontWeight="Bold" Foreground="#1E1E1E"/>
-                                    <TextBlock Text="{Binding CurrentDocument.Title}" FontSize="14" Foreground="#444444"/>
-                                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,8,0,0">
+                                    <TextBlock Text="{Binding WorkspaceDocumentTitle}" FontSize="14" Foreground="#444444"/>
+                                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="0,8,0,0">
                                         <TextBlock Grid.Row="0" Grid.Column="0" Text="Pages:" Foreground="#444444" Margin="0,0,12,0"/>
                                         <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding CurrentDocument.PageCount}" Foreground="#1E1E1E"/>
                                         <TextBlock Grid.Row="1" Grid.Column="0" Text="Size:" Foreground="#444444" Margin="0,0,12,0"/>
                                         <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CurrentDocument.FileSizeFormatted}" Foreground="#1E1E1E"/>
                                         <TextBlock Grid.Row="2" Grid.Column="0" Text="Author:" Foreground="#444444" Margin="0,0,12,0"/>
-                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CurrentDocument.Author}" Foreground="#1E1E1E"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding WorkspaceDocumentAuthor}" Foreground="#1E1E1E"/>
                                         <TextBlock Grid.Row="3" Grid.Column="0" Text="Modified:" Foreground="#444444" Margin="0,0,12,0"/>
                                         <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding CurrentDocument.ModifiedDate}" Foreground="#1E1E1E"/>
+                                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Status:" Foreground="#444444" Margin="0,0,12,0"/>
+                                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding WorkspaceDocumentStatus}" Foreground="#1E1E1E"/>
                                     </Grid>
                                 </StackPanel>
                             </Border>
@@ -328,6 +330,7 @@
                                 <TextBlock Text="{Binding CurrentDocument.FileName}" FontSize="{StaticResource FontSizeBodyTiny}" Foreground="{StaticResource TextPrimaryBrush}" IsVisible="{Binding IsDocumentLoaded}"/>
                                 <TextBlock Text="No document selected" FontSize="{StaticResource FontSizeBodyTiny}" Foreground="{StaticResource TextPlaceholderBrush}" IsVisible="{Binding IsHomeVisible}"/>
                                 <TextBlock Text="{Binding CurrentDocument.FileSizeFormatted}" FontSize="{StaticResource FontSizeBodyTiny}" Foreground="{StaticResource TextSecondaryBrush}" IsVisible="{Binding IsDocumentLoaded}"/>
+                                <TextBlock Text="{Binding WorkspaceDocumentStatus}" FontSize="{StaticResource FontSizeCaption}" Foreground="{StaticResource TextTertiaryBrush}" IsVisible="{Binding IsDocumentLoaded}"/>
                             </StackPanel>
                             
                             <Rectangle Height="1" Fill="{StaticResource BorderPrimaryBrush}"/>

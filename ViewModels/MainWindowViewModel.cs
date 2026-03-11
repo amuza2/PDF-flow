@@ -47,6 +47,8 @@ public partial class MainWindowViewModel : ViewModelBase
     public bool HasRecentFiles => RecentFiles.Count > 0;
     public bool IsDocumentModified => CurrentDocument?.IsModified == true;
     public string WorkspaceDocumentStatus => IsDocumentModified ? "Unsaved changes" : "All changes saved";
+    public string WorkspaceDocumentTitle => string.IsNullOrWhiteSpace(CurrentDocument?.Title) ? "Untitled document" : CurrentDocument.Title!;
+    public string WorkspaceDocumentAuthor => string.IsNullOrWhiteSpace(CurrentDocument?.Author) ? "Unknown" : CurrentDocument.Author!;
     public string WorkspaceSubtitle => CurrentDocument == null
         ? "Open or drop a PDF to begin organizing pages."
         : HasSelection
@@ -218,6 +220,8 @@ public partial class MainWindowViewModel : ViewModelBase
         OnPropertyChanged(nameof(WorkspaceHint));
         OnPropertyChanged(nameof(IsDocumentModified));
         OnPropertyChanged(nameof(WorkspaceDocumentStatus));
+        OnPropertyChanged(nameof(WorkspaceDocumentTitle));
+        OnPropertyChanged(nameof(WorkspaceDocumentAuthor));
         StatusMessage = "Ready";
     }
 
@@ -488,6 +492,8 @@ public partial class MainWindowViewModel : ViewModelBase
         OnPropertyChanged(nameof(WorkspaceHint));
         OnPropertyChanged(nameof(IsDocumentModified));
         OnPropertyChanged(nameof(WorkspaceDocumentStatus));
+        OnPropertyChanged(nameof(WorkspaceDocumentTitle));
+        OnPropertyChanged(nameof(WorkspaceDocumentAuthor));
         StatusMessage = $"Loaded: {document.FileName} ({document.PageCount} pages)";
     }
 
