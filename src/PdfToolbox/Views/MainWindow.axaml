@@ -400,11 +400,14 @@
                                                         <Binding Path="$parent[Window].((vm:MainWindowViewModel)DataContext).ZoomLevel"/>
                                                     </MultiBinding>
                                                 </Grid.Width>
-                                                <Grid.RenderTransform>
-                                                    <ScaleTransform ScaleX="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ZoomLevel, Converter={x:Static local:ZoomPercentToScaleConverter.Instance}}" 
-                                                                    ScaleY="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ZoomLevel, Converter={x:Static local:ZoomPercentToScaleConverter.Instance}}"/>
-                                                </Grid.RenderTransform>
-                                                <Grid Width="196" Margin="0">
+                                                <Grid.Height>
+                                                    <MultiBinding Converter="{x:Static local:ZoomSizeConverter.Instance}">
+                                                        <Binding Source="280"/>
+                                                        <Binding Path="$parent[Window].((vm:MainWindowViewModel)DataContext).ZoomLevel"/>
+                                                    </MultiBinding>
+                                                </Grid.Height>
+                                                <Viewbox Stretch="Uniform">
+                                                <Grid Width="196">
                                                 <!-- Drop indicator (shown before this page during drag) -->
                                                 <Border Width="4" Background="#0078D4" CornerRadius="2" 
                                                         HorizontalAlignment="Left" Margin="-8,0,0,0"
@@ -508,6 +511,7 @@
                                                     </StackPanel>
                                                 </Border>
                                             </Grid>
+                                            </Viewbox>
                                             </Grid>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
