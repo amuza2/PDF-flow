@@ -367,8 +367,7 @@
                             </StackPanel>
                         </Border>
 
-                        <ScrollViewer Padding="24" PointerPressed="Workspace_OnPointerPressed" 
-                                      HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer Padding="24" PointerPressed="Workspace_OnPointerPressed">
                             <StackPanel Spacing="16">
                                 <!-- Document info bar -->
                                 <Border Background="{StaticResource BackgroundSecondaryBrush}" BorderBrush="{StaticResource BorderPrimaryBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
@@ -393,21 +392,7 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="models:PageInfo">
-                                            <Grid Margin="4">
-                                                <Grid.Width>
-                                                    <MultiBinding Converter="{x:Static local:ZoomSizeConverter.Instance}">
-                                                        <Binding Source="196"/>
-                                                        <Binding Path="$parent[Window].((vm:MainWindowViewModel)DataContext).ZoomLevel"/>
-                                                    </MultiBinding>
-                                                </Grid.Width>
-                                                <Grid.Height>
-                                                    <MultiBinding Converter="{x:Static local:ZoomSizeConverter.Instance}">
-                                                        <Binding Source="280"/>
-                                                        <Binding Path="$parent[Window].((vm:MainWindowViewModel)DataContext).ZoomLevel"/>
-                                                    </MultiBinding>
-                                                </Grid.Height>
-                                                <Viewbox Stretch="Uniform">
-                                                <Grid Width="196">
+                                            <Grid Width="196" Margin="4">
                                                 <!-- Drop indicator (shown before this page during drag) -->
                                                 <Border Width="4" Background="#0078D4" CornerRadius="2" 
                                                         HorizontalAlignment="Left" Margin="-8,0,0,0"
@@ -510,8 +495,6 @@
                                                         <TextBlock Text="{Binding PageSize}" FontSize="10" Foreground="{StaticResource SelectionTextBrush}"/>
                                                     </StackPanel>
                                                 </Border>
-                                            </Grid>
-                                            </Viewbox>
                                             </Grid>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
