@@ -28,35 +28,49 @@ public class HistoryService : INotifyPropertyChanged, IDisposable
     /// </summary>
     public void PushSnapshot(string filePath, HistoryActionType actionType, string description)
     {
-        // Remove any redo entries beyond the current position
-        while (Entries.Count > _currentIndex + 1)
+        // Validate source file exists
+        if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
         {
-            var removed = Entries[Entries.Count - 1];
-            CleanupSnapshot(removed.SnapshotPath);
-            Entries.RemoveAt(Entries.Count - 1);
+            Console.WriteLine($"[HistoryService] Cannot create snapshot: file not found at '{filePath}'");
+            return;
         }
 
-        // Create snapshot
-        var snapshotPath = Path.Combine(_snapshotDir, $"snapshot_{Entries.Count}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf");
-        File.Copy(filePath, snapshotPath, true);
-
-        // Mark all entries as not current
-        foreach (var entry in Entries)
-            entry.IsCurrent = false;
-
-        var newEntry = new HistoryEntry
+        try
         {
-            ActionType = actionType,
-            Description = description,
-            SnapshotPath = snapshotPath,
-            IsCurrent = true
-        };
+            // Remove any redo entries beyond the current position
+            while (Entries.Count > _currentIndex + 1)
+            {
+                var removed = Entries[Entries.Count - 1];
+                CleanupSnapshot(removed.SnapshotPath);
+                Entries.RemoveAt(Entries.Count - 1);
+            }
 
-        Entries.Add(newEntry);
-        _currentIndex = Entries.Count - 1;
+            // Create snapshot
+            var snapshotPath = Path.Combine(_snapshotDir, $"snapshot_{Entries.Count}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf");
+            File.Copy(filePath, snapshotPath, true);
 
-        OnPropertyChanged(nameof(CanUndo));
-        OnPropertyChanged(nameof(CanRedo));
+            // Mark all entries as not current
+            foreach (var entry in Entries)
+                entry.IsCurrent = false;
+
+            var newEntry = new HistoryEntry
+            {
+                ActionType = actionType,
+                Description = description,
+                SnapshotPath = snapshotPath,
+                IsCurrent = true
+            };
+
+            Entries.Add(newEntry);
+            _currentIndex = Entries.Count - 1;
+
+            OnPropertyChanged(nameof(CanUndo));
+            OnPropertyChanged(nameof(CanRedo));
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[HistoryService] Failed to create snapshot: {ex.Message}");
+        }
     }
 
     /// <summary>
@@ -67,20 +81,35 @@ public class HistoryService : INotifyPropertyChanged, IDisposable
     {
         if (!CanUndo) return false;
 
-        // Mark current as not current
-        Entries[_currentIndex].IsCurrent = false;
+        try
+        {
+            var targetSnapshot = Entries[_currentIndex - 1].SnapshotPath;
+            if (!File.Exists(targetSnapshot))
+            {
+                Console.WriteLine($"[HistoryService] Undo failed: snapshot not found at '{targetSnapshot}'");
+                return false;
+            }
 
-        _currentIndex--;
+            // Mark current as not current
+            Entries[_currentIndex].IsCurrent = false;
 
-        // Mark new current
-        Entries[_currentIndex].IsCurrent = true;
+            _currentIndex--;
 
-        // Restore the snapshot
-        File.Copy(Entries[_currentIndex].SnapshotPath, filePath, true);
+            // Mark new current
+            Entries[_currentIndex].IsCurrent = true;
 
-        OnPropertyChanged(nameof(CanUndo));
-        OnPropertyChanged(nameof(CanRedo));
-        return true;
+            // Restore the snapshot
+            File.Copy(Entries[_currentIndex].SnapshotPath, filePath, true);
+
+            OnPropertyChanged(nameof(CanUndo));
+            OnPropertyChanged(nameof(CanRedo));
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[HistoryService] Undo failed: {ex.Message}");
+            return false;
+        }
     }
 
     /// <summary>
@@ -91,20 +120,35 @@ public class HistoryService : INotifyPropertyChanged, IDisposable
     {
         if (!CanRedo) return false;
 
-        // Mark current as not current
-        Entries[_currentIndex].IsCurrent = false;
+        try
+        {
+            var targetSnapshot = Entries[_currentIndex + 1].SnapshotPath;
+            if (!File.Exists(targetSnapshot))
+            {
+                Console.WriteLine($"[HistoryService] Redo failed: snapshot not found at '{targetSnapshot}'");
+                return false;
+            }
 
-        _currentIndex++;
+            // Mark current as not current
+            Entries[_currentIndex].IsCurrent = false;
 
-        // Mark new current
-        Entries[_currentIndex].IsCurrent = true;
+            _currentIndex++;
 
-        // Restore the snapshot
-        File.Copy(Entries[_currentIndex].SnapshotPath, filePath, true);
+            // Mark new current
+            Entries[_currentIndex].IsCurrent = true;
 
-        OnPropertyChanged(nameof(CanUndo));
-        OnPropertyChanged(nameof(CanRedo));
-        return true;
+            // Restore the snapshot
+            File.Copy(Entries[_currentIndex].SnapshotPath, filePath, true);
+
+            OnPropertyChanged(nameof(CanUndo));
+            OnPropertyChanged(nameof(CanRedo));
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[HistoryService] Redo failed: {ex.Message}");
+            return false;
+        }
     }
 
     /// <summary>
@@ -116,15 +160,30 @@ public class HistoryService : INotifyPropertyChanged, IDisposable
         if (index < 0 || index >= Entries.Count || index == _currentIndex)
             return false;
 
-        Entries[_currentIndex].IsCurrent = false;
-        _currentIndex = index;
-        Entries[_currentIndex].IsCurrent = true;
+        try
+        {
+            var targetSnapshot = Entries[index].SnapshotPath;
+            if (!File.Exists(targetSnapshot))
+            {
+                Console.WriteLine($"[HistoryService] Jump failed: snapshot not found at '{targetSnapshot}'");
+                return false;
+            }
 
-        File.Copy(Entries[_currentIndex].SnapshotPath, filePath, true);
+            Entries[_currentIndex].IsCurrent = false;
+            _currentIndex = index;
+            Entries[_currentIndex].IsCurrent = true;
 
-        OnPropertyChanged(nameof(CanUndo));
-        OnPropertyChanged(nameof(CanRedo));
-        return true;
+            File.Copy(Entries[_currentIndex].SnapshotPath, filePath, true);
+
+            OnPropertyChanged(nameof(CanUndo));
+            OnPropertyChanged(nameof(CanRedo));
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[HistoryService] Jump failed: {ex.Message}");
+            return false;
+        }
     }
 
     public void Clear()
