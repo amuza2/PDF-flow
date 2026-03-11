@@ -24,6 +24,18 @@ public partial class MainWindow : Window
         KeyDown += MainWindow_OnKeyDown;
     }
 
+    private void DocumentSwitcher_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel viewModel) return;
+        if (e.AddedItems.Count == 0) return;
+        
+        var selectedDoc = e.AddedItems[0] as DocumentInfo;
+        if (selectedDoc != null && viewModel.SwitchDocumentCommand.CanExecute(selectedDoc))
+        {
+            viewModel.SwitchDocumentCommand.Execute(selectedDoc);
+        }
+    }
+
     private void MainWindow_OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (DataContext is not MainWindowViewModel viewModel) return;
