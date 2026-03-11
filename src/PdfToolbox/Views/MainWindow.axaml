@@ -141,6 +141,11 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="models:PageInfo">
                                         <Grid>
+                                            <!-- Drop indicator (shown before this page during drag) -->
+                                            <Border Height="4" Background="#0078D4" CornerRadius="2" 
+                                                    VerticalAlignment="Top" Margin="0,-6,0,0"
+                                                    IsVisible="{Binding ShowDropIndicatorBefore}"/>
+                                            
                                             <Border PointerPressed="PageBorder_OnPointerPressed"
                                                     PointerMoved="PageBorder_OnPointerMoved"
                                                     DragDrop.AllowDrop="True"
@@ -388,11 +393,6 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="models:PageInfo">
                                             <Grid Width="196" Margin="4">
-                                                <!-- Drop indicator (shown before this page during drag) -->
-                                                <Border Width="4" Background="#0078D4" CornerRadius="2" 
-                                                        HorizontalAlignment="Left" Margin="-8,0,0,0"
-                                                        IsVisible="{Binding ShowDropIndicatorBefore}"/>
-                                                
                                                 <!-- Unselected card -->
                                                 <Border Padding="8" CornerRadius="6"
                                                         Background="{StaticResource BackgroundTertiaryBrush}"
