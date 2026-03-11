@@ -450,12 +450,17 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (_ownerWindow == null || CurrentDocument == null) return;
 
-        var vm = new WatermarkViewModel(_pdfService, CurrentDocument.FilePath);
+        var filePath = CurrentDocument.FilePath;
+        var vm = new WatermarkViewModel(_pdfService, filePath);
         var dialog = new WatermarkDialog(vm);
         var result = await dialog.ShowDialog<string?>(_ownerWindow);
 
         if (!string.IsNullOrEmpty(result))
+        {
+            StatusMessage = "Watermark applied — reloading document...";
+            await OpenFilePathAsync(filePath);
             StatusMessage = "Watermark applied successfully";
+        }
     }
 
     private bool CanAddWatermark() => IsDocumentLoaded;

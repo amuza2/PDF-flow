@@ -135,7 +135,7 @@
                         <TextBlock Text="PAGES" FontSize="{StaticResource FontSizeLabel}" FontWeight="{StaticResource FontWeightSemiBold}" Foreground="{StaticResource TextSecondaryBrush}"/>
                     </Border>
                     
-                    <Grid Grid.Row="1" IsVisible="{Binding IsWorkspaceVisible}">
+                    <Grid Grid.Row="1" IsVisible="{Binding IsWorkspaceVisible}" Background="{StaticResource BackgroundSecondaryBrush}">
                         <ScrollViewer Padding="{StaticResource Space2}">
                             <ItemsControl ItemsSource="{Binding Pages}">
                                 <ItemsControl.ItemTemplate>
@@ -269,7 +269,7 @@
                             </ItemsControl>
                         </ScrollViewer>
                     </Grid>
-                    <Grid Grid.Row="1" IsVisible="{Binding IsHomeVisible}">
+                    <Grid Grid.Row="1" IsVisible="{Binding IsHomeVisible}" Background="{StaticResource BackgroundSecondaryBrush}">
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16" MaxWidth="220">
                             <TextBlock Text="No document loaded" HorizontalAlignment="Center" FontSize="{StaticResource FontSizeBodyMedium}" Foreground="{StaticResource TextPlaceholderBrush}"/>
                             <Button Classes="Primary" Content="Open PDF" Command="{Binding OpenFileCommand}" HorizontalAlignment="Center"/>
@@ -302,7 +302,7 @@
                         </Grid>
                     </Border>
                     
-                    <Grid Grid.Row="1" IsVisible="{Binding IsHomeVisible}">
+                    <Grid Grid.Row="1" IsVisible="{Binding IsHomeVisible}" Background="{StaticResource BackgroundPrimaryBrush}">
                         <Grid Margin="32" ColumnDefinitions="*,24,320">
                             <StackPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="18" MaxWidth="520">
                                 <TextBlock Text="PDF Toolbox" FontSize="{StaticResource FontSizeDisplaySmall}" FontWeight="{StaticResource FontWeightBold}" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
@@ -353,7 +353,7 @@
                         </Grid>
                     </Grid>
 
-                    <Grid Grid.Row="1" IsVisible="{Binding IsWorkspaceVisible}">
+                    <Grid Grid.Row="1" IsVisible="{Binding IsWorkspaceVisible}" Background="{StaticResource BackgroundPrimaryBrush}">
                         <!-- Loading overlay -->
                         <Border Background="#80000000" IsVisible="{Binding IsLoadingThumbnails}" ZIndex="10">
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">

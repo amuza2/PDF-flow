@@ -601,7 +601,7 @@ public class PdfService : IPdfService
                 foreach (var page in output.Pages)
                 {
                     var gfx = PdfSharp.Drawing.XGraphics.FromPdfPage(page, PdfSharp.Drawing.XGraphicsPdfPageOptions.Append);
-                    var font = new PdfSharp.Drawing.XFont("Arial", options.FontSize);
+                    var font = new PdfSharp.Drawing.XFont("Helvetica", options.FontSize, PdfSharp.Drawing.XFontStyleEx.Regular, PdfSharp.Drawing.XPdfFontOptions.UnicodeDefault);
 
                     var r = Convert.ToInt32(options.Color.Substring(1, 2), 16);
                     var g = Convert.ToInt32(options.Color.Substring(3, 2), 16);
@@ -646,7 +646,7 @@ public class PdfService : IPdfService
                 foreach (var sourcePage in source.Pages)
                     output.AddPage(sourcePage);
 
-                var font = new PdfSharp.Drawing.XFont("Arial", options.FontSize);
+                var font = new PdfSharp.Drawing.XFont("Helvetica", options.FontSize, PdfSharp.Drawing.XFontStyleEx.Regular, PdfSharp.Drawing.XPdfFontOptions.UnicodeDefault);
                 var r = Convert.ToInt32(options.Color.Substring(1, 2), 16);
                 var g = Convert.ToInt32(options.Color.Substring(3, 2), 16);
                 var b = Convert.ToInt32(options.Color.Substring(5, 2), 16);
@@ -832,7 +832,7 @@ public class PdfService : IPdfService
                 foreach (var page in output.Pages)
                 {
                     var gfx = PdfSharp.Drawing.XGraphics.FromPdfPage(page, PdfSharp.Drawing.XGraphicsPdfPageOptions.Append);
-                    var font = new PdfSharp.Drawing.XFont("Arial", 60, PdfSharp.Drawing.XFontStyleEx.Bold);
+                    var font = new PdfSharp.Drawing.XFont("Helvetica", 60, PdfSharp.Drawing.XFontStyleEx.Bold, PdfSharp.Drawing.XPdfFontOptions.UnicodeDefault);
                     var brush = new PdfSharp.Drawing.XSolidBrush(stampColor);
                     var pen = new PdfSharp.Drawing.XPen(stampColor, 3);
 
@@ -874,7 +874,7 @@ public class PdfService : IPdfService
                 foreach (var sourcePage in source.Pages)
                     output.AddPage(sourcePage);
 
-                var font = new PdfSharp.Drawing.XFont("Arial", options.FontSize);
+                var font = new PdfSharp.Drawing.XFont("Helvetica", options.FontSize, PdfSharp.Drawing.XFontStyleEx.Regular, PdfSharp.Drawing.XPdfFontOptions.UnicodeDefault);
                 var r = Convert.ToInt32(options.Color.Substring(1, 2), 16);
                 var g = Convert.ToInt32(options.Color.Substring(3, 2), 16);
                 var b = Convert.ToInt32(options.Color.Substring(5, 2), 16);

@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
@@ -41,15 +43,11 @@ public partial class WatermarkViewModel : ViewModelBase
 
     public async Task<string?> ApplyAsync(Window owner)
     {
-        var sp = owner.StorageProvider;
-        var file = await sp.SaveFilePickerAsync(new FilePickerSaveOptions
+        if (string.IsNullOrWhiteSpace(Text))
         {
-            Title = "Save Watermarked PDF",
-            SuggestedFileName = System.IO.Path.GetFileNameWithoutExtension(_filePath) + "_watermarked.pdf",
-            FileTypeChoices = new[] { new FilePickerFileType("PDF Files") { Patterns = new[] { "*.pdf" } } },
-            DefaultExtension = "pdf"
-        });
-        if (file?.Path is null) return null;
+            StatusMessage = "Please enter watermark text";
+            return null;
+        }
 
         StatusMessage = "Applying watermark...";
         var options = new WatermarkOptions
@@ -61,9 +59,30 @@ public partial class WatermarkViewModel : ViewModelBase
             Color = Color
         };
 
-        var outputPath = file.Path.LocalPath;
-        var result = await _pdfService.AddWatermarkAsync(_filePath, outputPath, options);
-        StatusMessage = result ? "Watermark applied" : "Failed to apply watermark";
-        return result ? outputPath : null;
+        try
+        {
+            var tempPath = Path.Combine(
+                Path.GetDirectoryName(_filePath) ?? Path.GetTempPath(),
+                $".~watermark_{Path.GetFileName(_filePath)}");
+
+            var result = await _pdfService.AddWatermarkAsync(_filePath, tempPath, options);
+
+            if (result && File.Exists(tempPath))
+            {
+                File.Copy(tempPath, _filePath, true);
+                File.Delete(tempPath);
+                StatusMessage = "Watermark applied";
+                return _filePath;
+            }
+
+            if (File.Exists(tempPath)) File.Delete(tempPath);
+            StatusMessage = "Failed to apply watermark";
+            return null;
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Error: {ex.Message}";
+            return null;
+        }
     }
 }
