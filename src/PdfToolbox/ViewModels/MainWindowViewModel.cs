@@ -280,36 +280,8 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private async Task SaveFileAsync()
     {
-        if (CurrentDocument == null) return;
-        try
-        {
-            StatusMessage = "Saving document...";
-
-            // Apply visible layers before saving
-            var visibleLayers = _layerService.Layers.Where(l => l.IsVisible).ToList();
-            if (visibleLayers.Count > 0)
-            {
-                var tempPath = Path.Combine(Path.GetTempPath(), $"pdftoolbox_save_{Guid.NewGuid():N}.pdf");
-                var layerSuccess = await _pdfService.ApplyLayersAsync(CurrentDocument.FilePath, tempPath, visibleLayers);
-                if (layerSuccess)
-                {
-                    File.Copy(tempPath, CurrentDocument.FilePath, true);
-                    try { File.Delete(tempPath); } catch { }
-                    _layerService.Clear();
-                }
-            }
-
-            var success = await _pdfService.SaveDocumentAsync(CurrentDocument.FilePath, CurrentDocument.FilePath);
-            if (success)
-            {
-                CurrentDocument.IsModified = false;
-                OnPropertyChanged(nameof(IsDocumentModified));
-                OnPropertyChanged(nameof(WorkspaceDocumentStatus));
-                StatusMessage = "Document saved successfully";
-            }
-            else StatusMessage = "Error: Could not save document";
-        }
-        catch (Exception ex) { StatusMessage = $"Error saving: {ex.Message}"; }
+        // Save always prompts for a new file location to protect the original
+        await SaveAsFileAsync();
     }
 
     private bool CanSaveFile() => IsDocumentLoaded && CurrentDocument?.IsModified == true;

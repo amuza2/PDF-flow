@@ -39,7 +39,7 @@
                         <MenuItem Header="_Open PDF..." Command="{Binding OpenFileCommand}" InputGesture="Ctrl+O"/>
                         <MenuItem Header="Open _Multiple..." Command="{Binding OpenMultipleFilesCommand}"/>
                         <Separator/>
-                        <MenuItem Header="_Save" Command="{Binding SaveFileCommand}" InputGesture="Ctrl+S"/>
+                        <MenuItem Header="_Save (New File)..." Command="{Binding SaveFileCommand}" InputGesture="Ctrl+S"/>
                         <MenuItem Header="Save _As..." Command="{Binding SaveAsFileCommand}" InputGesture="Ctrl+Shift+S"/>
                         <MenuItem Header="_Export..." Command="{Binding ExportFileCommand}" InputGesture="Ctrl+E"/>
                         <Separator/>
@@ -95,7 +95,7 @@
                 <Border Grid.Row="1" Padding="{StaticResource ToolbarPadding}" Background="{StaticResource BackgroundTertiaryBrush}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Button Classes="Primary" Content="Open" Command="{Binding OpenFileCommand}"/>
-                        <Button Classes="Secondary" Content="Save" Command="{Binding SaveFileCommand}"/>
+                        <Button Classes="Secondary" Content="Save" Command="{Binding SaveFileCommand}" ToolTip.Tip="Save to a new file (original preserved)"/>
                         <Button Classes="Secondary" Content="Export" Command="{Binding ExportFileCommand}"/>
                         <Rectangle Width="1" Fill="{StaticResource BorderPrimaryBrush}" Margin="8,4"/>
                         <Button Classes="Secondary" Content="Merge" Command="{Binding MergePdfsCommand}"/>
