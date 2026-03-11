@@ -1168,38 +1168,28 @@ public partial class MainWindowViewModel : ViewModelBase
         if (CurrentDocument == null) return;
 
         var visibleLayers = _layerService.Layers.Where(l => l.IsVisible).ToList();
-        if (visibleLayers.Count == 0)
-        {
-            // No visible layers — render base thumbnails
-            await LoadThumbnailsAsync();
-            return;
-        }
-
+        
         IsLoadingThumbnails = true;
         try
         {
-            // Create a temp file with layers composited for thumbnail rendering
-            var tempComposited = Path.Combine(Path.GetTempPath(), $"pdftoolbox_preview_{Guid.NewGuid():N}.pdf");
-            var success = await _pdfService.ApplyLayersAsync(CurrentDocument.FilePath, tempComposited, visibleLayers);
-            if (success)
+            // Render each thumbnail with layers applied
+            for (int i = 0; i < Pages.Count; i++)
             {
-                for (int i = 0; i < Pages.Count; i++)
-                {
-                    var thumbBytes = await _pdfService.RenderPageThumbnailAsync(tempComposited, i + 1, 200, 280);
-                    if (thumbBytes != null)
-                        Pages[i].ThumbnailData = thumbBytes;
-                }
-                try { File.Delete(tempComposited); } catch { }
-            }
-            else
-            {
-                // Fallback to base thumbnails
-                await LoadThumbnailsAsync();
+                var thumbBytes = await _pdfService.RenderPageThumbnailWithLayersAsync(
+                    CurrentDocument.FilePath, 
+                    i + 1, 
+                    200, 
+                    280, 
+                    visibleLayers);
+                    
+                if (thumbBytes != null)
+                    Pages[i].ThumbnailData = thumbBytes;
             }
         }
         catch (Exception ex)
         {
             StatusMessage = $"Layer preview failed: {ex.Message}";
+            // Fallback to base thumbnails
             await LoadThumbnailsAsync();
         }
         finally

@@ -127,6 +127,45 @@ public class PdfService : IPdfService
         }
     }
 
+    public async Task<byte[]?> RenderPageThumbnailWithLayersAsync(string filePath, int pageNumber, int width, int height, IList<DocumentLayer> layers)
+    {
+        try
+        {
+            // If no visible layers, use regular thumbnail rendering
+            var visibleLayers = layers.Where(l => l.IsVisible).ToList();
+            if (visibleLayers.Count == 0)
+            {
+                return await RenderPageThumbnailAsync(filePath, pageNumber, width, height);
+            }
+
+            // Create a temporary file with layers applied
+            var tempFile = Path.Combine(Path.GetTempPath(), $"preview_{Guid.NewGuid()}.pdf");
+            try
+            {
+                // Apply layers to a temporary PDF
+                await ApplyLayersAsync(filePath, tempFile, visibleLayers);
+                
+                // Render the thumbnail from the temporary PDF
+                var thumbnail = await RenderPageThumbnailAsync(tempFile, pageNumber, width, height);
+                return thumbnail;
+            }
+            finally
+            {
+                // Clean up temporary file
+                if (File.Exists(tempFile))
+                {
+                    try { File.Delete(tempFile); } catch { /* Ignore cleanup errors */ }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            LogOperationError("RenderPageThumbnailWithLayers", $"{filePath} page {pageNumber}", ex);
+            // Fallback to regular thumbnail if layer rendering fails
+            return await RenderPageThumbnailAsync(filePath, pageNumber, width, height);
+        }
+    }
+
     public async Task<bool> RotatePageAsync(string filePath, int pageNumber, int degrees)
     {
         try
