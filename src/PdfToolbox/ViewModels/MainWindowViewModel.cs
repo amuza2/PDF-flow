@@ -977,7 +977,17 @@ public partial class MainWindowViewModel : ViewModelBase
         Console.WriteLine($"[DEBUG] Setting CurrentDocument");
         CurrentDocument = document;
 
+        Console.WriteLine($"[DEBUG] Getting pages from PDF");
+        var pages = await _pdfService.GetPagesAsync(filePath);
+        Console.WriteLine($"[DEBUG] Got {pages.Count} pages");
+        
+        Console.WriteLine($"[DEBUG] Clearing Pages collection BEFORE clearing layers");
+        Pages.Clear();
+        Console.WriteLine($"[DEBUG] Pages collection cleared");
+
         // Clear layers and history for the new document
+        // IMPORTANT: Clear layers AFTER clearing Pages to prevent RefreshThumbnailsWithLayersAsync
+        // from trying to render thumbnails with mismatched document/pages
         Console.WriteLine($"[DEBUG] Clearing layers (this triggers LayersChanged event)");
         _layerService.Clear();
         Console.WriteLine($"[DEBUG] Layers cleared");
@@ -986,12 +996,6 @@ public partial class MainWindowViewModel : ViewModelBase
         _historyService.Clear();
         Console.WriteLine($"[DEBUG] History cleared");
 
-        Console.WriteLine($"[DEBUG] Getting pages from PDF");
-        var pages = await _pdfService.GetPagesAsync(filePath);
-        Console.WriteLine($"[DEBUG] Got {pages.Count} pages");
-        
-        Console.WriteLine($"[DEBUG] Clearing Pages collection");
-        Pages.Clear();
         Console.WriteLine($"[DEBUG] Adding pages to collection");
         foreach (var page in pages)
         {
