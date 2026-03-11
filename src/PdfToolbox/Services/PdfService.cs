@@ -129,39 +129,54 @@ public class PdfService : IPdfService
 
     public async Task<byte[]?> RenderPageThumbnailWithLayersAsync(string filePath, int pageNumber, int width, int height, IList<DocumentLayer> layers)
     {
+        Console.WriteLine($"[DEBUG] RenderPageThumbnailWithLayersAsync START - File: {filePath}, Page: {pageNumber}");
         try
         {
             // If no visible layers, use regular thumbnail rendering
             var visibleLayers = layers.Where(l => l.IsVisible).ToList();
+            Console.WriteLine($"[DEBUG] Visible layers count: {visibleLayers.Count}");
+            
             if (visibleLayers.Count == 0)
             {
+                Console.WriteLine($"[DEBUG] No visible layers, using regular thumbnail");
                 return await RenderPageThumbnailAsync(filePath, pageNumber, width, height);
             }
 
             // Create a temporary file with layers applied
             var tempFile = Path.Combine(Path.GetTempPath(), $"preview_{Guid.NewGuid()}.pdf");
+            Console.WriteLine($"[DEBUG] Temp file: {tempFile}");
+            
             try
             {
                 // Apply layers to a temporary PDF
+                Console.WriteLine($"[DEBUG] Applying layers to temp file...");
                 await ApplyLayersAsync(filePath, tempFile, visibleLayers);
+                Console.WriteLine($"[DEBUG] Layers applied successfully");
                 
                 // Render the thumbnail from the temporary PDF
+                Console.WriteLine($"[DEBUG] Rendering thumbnail from temp file...");
                 var thumbnail = await RenderPageThumbnailAsync(tempFile, pageNumber, width, height);
+                Console.WriteLine($"[DEBUG] Thumbnail rendered successfully");
                 return thumbnail;
             }
             finally
             {
                 // Clean up temporary file
+                Console.WriteLine($"[DEBUG] Cleaning up temp file...");
                 if (File.Exists(tempFile))
                 {
-                    try { File.Delete(tempFile); } catch { /* Ignore cleanup errors */ }
+                    try { File.Delete(tempFile); Console.WriteLine($"[DEBUG] Temp file deleted"); } 
+                    catch (Exception cleanupEx) { Console.WriteLine($"[DEBUG] Cleanup error: {cleanupEx.Message}"); }
                 }
             }
         }
         catch (Exception ex)
         {
+            Console.WriteLine($"[ERROR] RenderPageThumbnailWithLayers failed: {ex.Message}");
+            Console.WriteLine($"[ERROR] Stack trace: {ex.StackTrace}");
             LogOperationError("RenderPageThumbnailWithLayers", $"{filePath} page {pageNumber}", ex);
             // Fallback to regular thumbnail if layer rendering fails
+            Console.WriteLine($"[DEBUG] Falling back to regular thumbnail");
             return await RenderPageThumbnailAsync(filePath, pageNumber, width, height);
         }
     }

@@ -972,23 +972,39 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private async Task LoadDocumentAsync(DocumentInfo document, string filePath)
     {
+        Console.WriteLine($"[DEBUG] LoadDocumentAsync START - File: {document.FileName}");
+        
+        Console.WriteLine($"[DEBUG] Setting CurrentDocument");
         CurrentDocument = document;
 
         // Clear layers and history for the new document
+        Console.WriteLine($"[DEBUG] Clearing layers (this triggers LayersChanged event)");
         _layerService.Clear();
+        Console.WriteLine($"[DEBUG] Layers cleared");
+        
+        Console.WriteLine($"[DEBUG] Clearing history");
         _historyService.Clear();
+        Console.WriteLine($"[DEBUG] History cleared");
 
+        Console.WriteLine($"[DEBUG] Getting pages from PDF");
         var pages = await _pdfService.GetPagesAsync(filePath);
+        Console.WriteLine($"[DEBUG] Got {pages.Count} pages");
+        
+        Console.WriteLine($"[DEBUG] Clearing Pages collection");
         Pages.Clear();
+        Console.WriteLine($"[DEBUG] Adding pages to collection");
         foreach (var page in pages)
         {
             page.OriginalPageNumber = page.PageNumber;
             Pages.Add(page);
         }
+        Console.WriteLine($"[DEBUG] Pages added to collection");
 
         // Save initial state as first history entry
+        Console.WriteLine($"[DEBUG] Pushing history snapshot");
         PushHistorySnapshot(HistoryActionType.DocumentOpened, "Document opened");
 
+        Console.WriteLine($"[DEBUG] Updating UI state");
         AddRecentFile(filePath);
         IsDocumentLoaded = true;
         HasSelection = false;
@@ -998,7 +1014,9 @@ public partial class MainWindowViewModel : ViewModelBase
         RefreshCommandStates();
         StatusMessage = $"Loaded: {document.FileName} ({document.PageCount} pages)";
 
+        Console.WriteLine($"[DEBUG] Loading thumbnails");
         await LoadThumbnailsAsync();
+        Console.WriteLine($"[DEBUG] LoadDocumentAsync END");
     }
 
     // ── Thumbnails ───────────────────────────────────────────
@@ -1165,16 +1183,27 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private async Task RefreshThumbnailsWithLayersAsync()
     {
-        if (CurrentDocument == null || Pages.Count == 0) return;
+        Console.WriteLine($"[DEBUG] RefreshThumbnailsWithLayersAsync START");
+        Console.WriteLine($"[DEBUG] CurrentDocument: {CurrentDocument?.FileName ?? "null"}");
+        Console.WriteLine($"[DEBUG] Pages.Count: {Pages.Count}");
+        
+        if (CurrentDocument == null || Pages.Count == 0)
+        {
+            Console.WriteLine($"[DEBUG] Early return - no document or no pages");
+            return;
+        }
 
         var visibleLayers = _layerService.Layers.Where(l => l.IsVisible).ToList();
+        Console.WriteLine($"[DEBUG] Visible layers: {visibleLayers.Count}");
         
         IsLoadingThumbnails = true;
         try
         {
+            Console.WriteLine($"[DEBUG] Starting thumbnail refresh loop for {Pages.Count} pages");
             // Render each thumbnail with layers applied
             for (int i = 0; i < Pages.Count; i++)
             {
+                Console.WriteLine($"[DEBUG] Processing page {i + 1}/{Pages.Count}");
                 var thumbBytes = await _pdfService.RenderPageThumbnailWithLayersAsync(
                     CurrentDocument.FilePath, 
                     i + 1, 
@@ -1183,11 +1212,21 @@ public partial class MainWindowViewModel : ViewModelBase
                     visibleLayers);
                     
                 if (thumbBytes != null)
+                {
+                    Console.WriteLine($"[DEBUG] Setting thumbnail data for page {i + 1}");
                     Pages[i].ThumbnailData = thumbBytes;
+                }
+                else
+                {
+                    Console.WriteLine($"[DEBUG] WARNING: Null thumbnail for page {i + 1}");
+                }
             }
+            Console.WriteLine($"[DEBUG] Thumbnail refresh completed successfully");
         }
         catch (Exception ex)
         {
+            Console.WriteLine($"[ERROR] RefreshThumbnailsWithLayersAsync failed: {ex.Message}");
+            Console.WriteLine($"[ERROR] Stack trace: {ex.StackTrace}");
             StatusMessage = $"Layer preview failed: {ex.Message}";
             // Fallback to base thumbnails
             await LoadThumbnailsAsync();
@@ -1195,6 +1234,7 @@ public partial class MainWindowViewModel : ViewModelBase
         finally
         {
             IsLoadingThumbnails = false;
+            Console.WriteLine($"[DEBUG] RefreshThumbnailsWithLayersAsync END");
         }
     }
 
