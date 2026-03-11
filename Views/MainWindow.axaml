@@ -147,6 +147,19 @@
                                                     Background="{StaticResource SurfaceDefaultBrush}"
                                                     Cursor="Hand"
                                                     IsVisible="{Binding IsSelected, Converter={x:Static BoolConverters.Not}}">
+                                                <Border.ContextMenu>
+                                                    <ContextMenu>
+                                                        <MenuItem Header="Rotate 90° CW" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RotatePageCwCommand}"/>
+                                                        <MenuItem Header="Rotate 90° CCW" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RotatePageCcwCommand}"/>
+                                                        <MenuItem Header="Rotate 180°" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RotatePage180Command}"/>
+                                                        <Separator/>
+                                                        <MenuItem Header="Move Up" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).MovePageUpCommand}"/>
+                                                        <MenuItem Header="Move Down" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).MovePageDownCommand}"/>
+                                                        <Separator/>
+                                                        <MenuItem Header="Extract..." Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExtractPageCommand}"/>
+                                                        <MenuItem Header="Delete" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DeletePageCommand}"/>
+                                                    </ContextMenu>
+                                                </Border.ContextMenu>
                                                 <Border.Styles>
                                                     <Style Selector="Border:pointerover">
                                                         <Setter Property="Background" Value="{StaticResource SurfaceHoverBrush}"/>
@@ -197,6 +210,19 @@
                                                     BoxShadow="{StaticResource ShadowSmall}"
                                                     Cursor="Hand"
                                                     IsVisible="{Binding IsSelected}">
+                                                <Border.ContextMenu>
+                                                    <ContextMenu>
+                                                        <MenuItem Header="Rotate 90° CW" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RotatePageCwCommand}"/>
+                                                        <MenuItem Header="Rotate 90° CCW" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RotatePageCcwCommand}"/>
+                                                        <MenuItem Header="Rotate 180°" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RotatePage180Command}"/>
+                                                        <Separator/>
+                                                        <MenuItem Header="Move Up" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).MovePageUpCommand}"/>
+                                                        <MenuItem Header="Move Down" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).MovePageDownCommand}"/>
+                                                        <Separator/>
+                                                        <MenuItem Header="Extract..." Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExtractPageCommand}"/>
+                                                        <MenuItem Header="Delete" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DeletePageCommand}"/>
+                                                    </ContextMenu>
+                                                </Border.ContextMenu>
                                                 <StackPanel Spacing="4">
                                                     <TextBlock Text="{Binding PageNumber, StringFormat='Page {0}'}"
                                                              FontSize="12"
@@ -362,6 +388,15 @@
                                                         BorderThickness="2" Cursor="Hand"
                                                         PointerPressed="PageBorder_OnPointerPressed"
                                                         IsVisible="{Binding IsSelected, Converter={x:Static BoolConverters.Not}}">
+                                                    <Border.ContextMenu>
+                                                        <ContextMenu>
+                                                            <MenuItem Header="Rotate 90° CW" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RotatePageCwCommand}"/>
+                                                            <MenuItem Header="Rotate 90° CCW" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RotatePageCcwCommand}"/>
+                                                            <Separator/>
+                                                            <MenuItem Header="Extract..." Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExtractPageCommand}"/>
+                                                            <MenuItem Header="Delete" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DeletePageCommand}"/>
+                                                        </ContextMenu>
+                                                    </Border.ContextMenu>
                                                     <StackPanel Spacing="6">
                                                         <Border Background="#2D2D30" CornerRadius="4" ClipToBounds="True" Height="200">
                                                             <Panel>
@@ -395,6 +430,15 @@
                                                         BoxShadow="{StaticResource ShadowSmall}"
                                                         PointerPressed="PageBorder_OnPointerPressed"
                                                         IsVisible="{Binding IsSelected}">
+                                                    <Border.ContextMenu>
+                                                        <ContextMenu>
+                                                            <MenuItem Header="Rotate 90° CW" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RotatePageCwCommand}"/>
+                                                            <MenuItem Header="Rotate 90° CCW" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RotatePageCcwCommand}"/>
+                                                            <Separator/>
+                                                            <MenuItem Header="Extract..." Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExtractPageCommand}"/>
+                                                            <MenuItem Header="Delete" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DeletePageCommand}"/>
+                                                        </ContextMenu>
+                                                    </Border.ContextMenu>
                                                     <StackPanel Spacing="6">
                                                         <Border Background="#2D2D30" CornerRadius="4" ClipToBounds="True" Height="200">
                                                             <Panel>

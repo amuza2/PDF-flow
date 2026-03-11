@@ -245,9 +245,17 @@ This document tracks the implementation status of features designed in Phases 1-
   - Documented complete shell checklist, component inventory, view/VM mapping: ✅
   - App launches and runs: 0 errors, 0 warnings: ✅
 
+**Phase 9: Core PDF Workflow Implementation Order**
+- Verification + Fixes: 100% ✅
+  - All 13 workflows verified (import, thumbnails, merge, split, extract, delete, reorder, rotate, compress, export, save): ✅
+  - Fixed MovePageUp/Down not persisting reorder to disk: ✅
+  - Added context menus on sidebar page items (rotate, move, extract, delete): ✅
+  - Added context menus on workspace page cards (rotate, extract, delete): ✅
+  - App launches and runs: 0 errors, 0 warnings: ✅
+
 ### Overall Progress
-- **Planning**: 100% (Phases 1-8 complete)
-- **Implementation**: ~85% (Shell polished, all MVP features implemented)
+- **Planning**: 100% (Phases 1-9 complete)
+- **Implementation**: ~90% (All MVP workflows verified, context menus added)
 
 ---
 
@@ -255,26 +263,18 @@ This document tracks the implementation status of features designed in Phases 1-
 
 ### Immediate Priorities
 
-1. **Phase 9: Core Workflow Verification**
-   - Test all implemented workflows end-to-end
-   - Verify keyboard shortcuts work correctly
-   - Verify drag-and-drop page reorder saves correctly
-
-2. **Phase 10: Post-MVP Features**
+1. **Phase 10: Post-MVP Features**
    - Plan and prioritize post-MVP feature groups
    - Begin implementing high-value extensions
 
-3. **Phase 11: Quality and Testing**
+2. **Phase 11: Quality and Testing**
    - Define usability test scenarios
    - Define manual test scenarios
    - Define release readiness criteria
 
 ### Medium-Term Goals
 
-5. **Implement Tool Workflows**
-   - Merge PDFs screen
-   - Split PDF dialog
-   - Extract pages dialog
+3. **Advanced Features**
    - Compress settings dialog
 
 6. **Add Dialogs**

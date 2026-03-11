@@ -135,8 +135,8 @@ public partial class MainWindowViewModel : ViewModelBase
         ExtractPageCommand = new AsyncRelayCommand(ExtractPageAsync, CanExtractPage);
         SelectAllPagesCommand = new RelayCommand(SelectAllPages, CanSelectAllPages);
         ClearSelectionCommand = new RelayCommand(ClearSelection, CanClearSelection);
-        MovePageUpCommand = new RelayCommand(MovePageUp, CanMovePageUp);
-        MovePageDownCommand = new RelayCommand(MovePageDown, CanMovePageDown);
+        MovePageUpCommand = new AsyncRelayCommand(MovePageUpAsync, CanMovePageUp);
+        MovePageDownCommand = new AsyncRelayCommand(MovePageDownAsync, CanMovePageDown);
         ZoomInCommand = new RelayCommand(ZoomIn);
         ZoomOutCommand = new RelayCommand(ZoomOut);
     }
@@ -477,7 +477,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     // ── Page Reorder ─────────────────────────────────────────
 
-    public void MovePageUp()
+    public async Task MovePageUpAsync()
     {
         var selected = Pages.FirstOrDefault(p => p.IsSelected);
         if (selected == null) return;
@@ -486,6 +486,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         Pages.Move(index, index - 1);
         RenumberAndMarkModified();
+        await ApplyReorderAsync();
     }
 
     private bool CanMovePageUp()
@@ -494,7 +495,7 @@ public partial class MainWindowViewModel : ViewModelBase
         return selected != null && Pages.IndexOf(selected) > 0;
     }
 
-    public void MovePageDown()
+    public async Task MovePageDownAsync()
     {
         var selected = Pages.FirstOrDefault(p => p.IsSelected);
         if (selected == null) return;
@@ -503,6 +504,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         Pages.Move(index, index + 1);
         RenumberAndMarkModified();
+        await ApplyReorderAsync();
     }
 
     private bool CanMovePageDown()
