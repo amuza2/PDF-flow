@@ -398,6 +398,8 @@
                                                         IsVisible="{Binding !IsSelected}">
                                                     <Border.ContextMenu>
                                                         <ContextMenu>
+                                                            <MenuItem Header="Preview" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).PreviewPageCommand}" CommandParameter="{Binding}" FontWeight="SemiBold"/>
+                                                            <Separator/>
                                                             <MenuItem Header="Rotate 90° CW" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RotatePageCwCommand}"/>
                                                             <MenuItem Header="Rotate 90° CCW" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RotatePageCcwCommand}"/>
                                                             <Separator/>
@@ -441,6 +443,8 @@
                                                         IsVisible="{Binding IsSelected}">
                                                     <Border.ContextMenu>
                                                         <ContextMenu>
+                                                            <MenuItem Header="Preview" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).PreviewPageCommand}" CommandParameter="{Binding}" FontWeight="SemiBold"/>
+                                                            <Separator/>
                                                             <MenuItem Header="Rotate 90° CW" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RotatePageCwCommand}"/>
                                                             <MenuItem Header="Rotate 90° CCW" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RotatePageCcwCommand}"/>
                                                             <Separator/>
