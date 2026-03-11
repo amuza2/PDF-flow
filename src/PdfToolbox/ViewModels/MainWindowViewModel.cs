@@ -37,9 +37,6 @@ public partial class MainWindowViewModel : ViewModelBase
     private ObservableCollection<PageInfo> _pages = new();
 
     [ObservableProperty]
-    private ObservableCollection<DocumentInfo> _openedDocuments = new();
-
-    [ObservableProperty]
     private ObservableCollection<string> _recentFiles = new();
 
     [ObservableProperty]
@@ -132,7 +129,6 @@ public partial class MainWindowViewModel : ViewModelBase
     public ICommand MoveLayerUpCommand { get; }
     public ICommand MoveLayerDownCommand { get; }
     public ICommand PreviewPageCommand { get; }
-    public ICommand SwitchDocumentCommand { get; }
 
     // Keep old name for backward compatibility in XAML bindings
     public ICommand RotatePageCommand => RotatePageCwCommand;
@@ -184,7 +180,6 @@ public partial class MainWindowViewModel : ViewModelBase
         MoveLayerUpCommand = new RelayCommand<string>(id => _layerService.MoveLayerUp(id!));
         MoveLayerDownCommand = new RelayCommand<string>(id => _layerService.MoveLayerDown(id!));
         PreviewPageCommand = new AsyncRelayCommand<PageInfo>(PreviewPageAsync);
-        SwitchDocumentCommand = new AsyncRelayCommand<DocumentInfo>(SwitchDocumentAsync);
 
         _historyService.PropertyChanged += (_, e) =>
         {
@@ -979,16 +974,6 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         CurrentDocument = document;
 
-        // Add to opened documents list if not already there
-        var existing = OpenedDocuments.FirstOrDefault(d => d.FilePath == filePath);
-        if (existing == null)
-        {
-            OpenedDocuments.Add(document);
-            // Keep only last 5 opened documents
-            while (OpenedDocuments.Count > 5)
-                OpenedDocuments.RemoveAt(0);
-        }
-
         var pages = await _pdfService.GetPagesAsync(filePath);
         
         // Clear Pages collection BEFORE clearing layers to prevent RefreshThumbnailsWithLayersAsync
@@ -1018,14 +1003,6 @@ public partial class MainWindowViewModel : ViewModelBase
         StatusMessage = $"Loaded: {document.FileName} ({document.PageCount} pages)";
 
         await LoadThumbnailsAsync();
-    }
-
-    private async Task SwitchDocumentAsync(DocumentInfo? document)
-    {
-        if (document == null || document.FilePath == CurrentDocument?.FilePath) return;
-
-        StatusMessage = $"Switching to {document.FileName}...";
-        await LoadDocumentAsync(document, document.FilePath);
     }
 
     // ── Thumbnails ───────────────────────────────────────────

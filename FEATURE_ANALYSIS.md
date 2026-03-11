@@ -166,7 +166,6 @@ This document compares the SOFTWARE_SPECIFICATION.md and PROJECT_TODO_PHASES.md 
 - ❌ **Extract Attachments** - Extract embedded files
 
 ### UI/UX Features (Partially Missing)
-- ❌ **Tabbed Workspace** - Multiple PDFs open simultaneously
 - ⚠️ **Live Preview** - Partial (preview dialog exists, but not live for all operations)
 
 ---
