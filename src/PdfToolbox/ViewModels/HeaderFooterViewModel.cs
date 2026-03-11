@@ -23,7 +23,7 @@ public partial class HeaderFooterViewModel : ViewModelBase
     private string _rightText = string.Empty;
 
     [ObservableProperty]
-    private bool _isHeader;
+    private bool _isHeader = true;
 
     [ObservableProperty]
     private double _fontSize = 10;
