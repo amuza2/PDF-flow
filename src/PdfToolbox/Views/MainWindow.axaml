@@ -58,6 +58,7 @@
                     <MenuItem Header="_Tools" Foreground="#E0E0E0">
                         <MenuItem Header="_Merge PDFs..." Command="{Binding MergePdfsCommand}" InputGesture="Ctrl+M"/>
                         <MenuItem Header="_Split PDF..." Command="{Binding SplitPdfCommand}" InputGesture="Ctrl+Shift+M"/>
+                        <MenuItem Header="Split _All Pages" Command="{Binding SplitAllPagesCommand}"/>
                         <MenuItem Header="_Compress..." Command="{Binding CompressPdfCommand}" InputGesture="Ctrl+K"/>
                         <Separator/>
                         <MenuItem Header="_Rotate Pages" Foreground="#E0E0E0">
@@ -75,6 +76,12 @@
                         <MenuItem Header="Add Page _Numbers..." Command="{Binding AddPageNumbersCommand}"/>
                         <MenuItem Header="Add _Watermark..." Command="{Binding AddWatermarkCommand}"/>
                         <MenuItem Header="_Password Protect..." Command="{Binding PasswordProtectCommand}"/>
+                        <MenuItem Header="_Unlock PDF..." Command="{Binding UnlockPdfCommand}"/>
+                        <Separator/>
+                        <MenuItem Header="_Stamp Pages..." Command="{Binding StampPagesCommand}"/>
+                        <MenuItem Header="Add _Header/Footer..." Command="{Binding AddHeaderFooterCommand}"/>
+                        <Separator/>
+                        <MenuItem Header="_Images to PDF..." Command="{Binding ImagesToPdfCommand}"/>
                     </MenuItem>
                     
                     <MenuItem Header="_Help" Foreground="#E0E0E0">
@@ -555,6 +562,12 @@
                                 <Button Classes="Secondary" Content="Add Page Numbers" HorizontalAlignment="Stretch" Command="{Binding AddPageNumbersCommand}"/>
                                 <Button Classes="Secondary" Content="Add Watermark" HorizontalAlignment="Stretch" Command="{Binding AddWatermarkCommand}"/>
                                 <Button Classes="Secondary" Content="Password Protect" HorizontalAlignment="Stretch" Command="{Binding PasswordProtectCommand}"/>
+                                <Button Classes="Secondary" Content="Unlock PDF" HorizontalAlignment="Stretch" Command="{Binding UnlockPdfCommand}"/>
+                                <Button Classes="Secondary" Content="Stamp Pages" HorizontalAlignment="Stretch" Command="{Binding StampPagesCommand}"/>
+                                <Button Classes="Secondary" Content="Header/Footer" HorizontalAlignment="Stretch" Command="{Binding AddHeaderFooterCommand}"/>
+                                <Rectangle Height="1" Fill="{StaticResource BorderPrimaryBrush}" Margin="0,4"/>
+                                <Button Classes="Secondary" Content="Images to PDF" HorizontalAlignment="Stretch" Command="{Binding ImagesToPdfCommand}"/>
+                                <Button Classes="Secondary" Content="Split All Pages" HorizontalAlignment="Stretch" Command="{Binding SplitAllPagesCommand}"/>
                             </StackPanel>
                         </StackPanel>
                     </ScrollViewer>

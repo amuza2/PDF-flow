@@ -1,0 +1,45 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PdfToolbox.ViewModels"
+        x:Class="PdfToolbox.Views.HeaderFooterDialog"
+        x:DataType="vm:HeaderFooterViewModel"
+        Title="Add Header/Footer"
+        Width="500" Height="420"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        Background="#1E1E1E">
+
+    <Grid Margin="24" RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto">
+        <TextBlock Grid.Row="0" Text="Add Header / Footer" FontSize="18" FontWeight="SemiBold" Foreground="#E0E0E0" Margin="0,0,0,12"/>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="16" Margin="0,0,0,16">
+            <RadioButton Content="Header" IsChecked="{Binding IsHeader}" Foreground="#E0E0E0" GroupName="Position"/>
+            <RadioButton Content="Footer" Foreground="#E0E0E0" GroupName="Position"/>
+        </StackPanel>
+
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" Margin="0,0,0,12">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Left:" FontSize="12" Foreground="#B0B0B0" VerticalAlignment="Center" Margin="0,0,12,8"/>
+            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding LeftText}" Background="#252526" Foreground="#E0E0E0" BorderBrush="#3F3F46" Watermark="e.g. {date}" Margin="0,0,0,8"/>
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Center:" FontSize="12" Foreground="#B0B0B0" VerticalAlignment="Center" Margin="0,0,12,8"/>
+            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding CenterText}" Background="#252526" Foreground="#E0E0E0" BorderBrush="#3F3F46" Watermark="e.g. Document Title" Margin="0,0,0,8"/>
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Right:" FontSize="12" Foreground="#B0B0B0" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding RightText}" Background="#252526" Foreground="#E0E0E0" BorderBrush="#3F3F46" Watermark="e.g. Page {n} of {total}"/>
+        </Grid>
+
+        <Grid Grid.Row="3" ColumnDefinitions="Auto,*" Margin="0,0,0,12">
+            <TextBlock Grid.Column="0" Text="Font Size:" FontSize="12" Foreground="#B0B0B0" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            <NumericUpDown Grid.Column="1" Value="{Binding FontSize}" Minimum="6" Maximum="24" Increment="1" Background="#252526" Foreground="#E0E0E0" BorderBrush="#3F3F46" Width="120" HorizontalAlignment="Left"/>
+        </Grid>
+
+        <TextBlock Grid.Row="4" Text="Tokens: {n} = page number, {total} = total pages, {date} = today's date" FontSize="10" Foreground="#808080" TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+        <TextBlock Grid.Row="5" Text="{Binding StatusMessage}" FontSize="12" Foreground="#B0B0B0" TextWrapping="Wrap" VerticalAlignment="Top"/>
+
+        <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="Cancel" Click="Cancel_OnClick" MinWidth="80" Background="#3F3F46" Foreground="#E0E0E0"/>
+            <Button Content="Apply" Click="Apply_OnClick" MinWidth="80" Background="#0078D4" Foreground="White"/>
+        </StackPanel>
+    </Grid>
+</Window>

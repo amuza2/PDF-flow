@@ -1,0 +1,44 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PdfToolbox.ViewModels"
+        x:Class="PdfToolbox.Views.ImagesToPdfDialog"
+        x:DataType="vm:ImagesToPdfViewModel"
+        Title="Images to PDF"
+        Width="520" Height="480"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        Background="#1E1E1E">
+
+    <Grid Margin="24" RowDefinitions="Auto,*,Auto,Auto">
+        <TextBlock Grid.Row="0" Text="Images to PDF" FontSize="18" FontWeight="SemiBold" Foreground="#E0E0E0" Margin="0,0,0,12"/>
+
+        <Border Grid.Row="1" Background="#252526" BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,12">
+            <Grid RowDefinitions="*,Auto">
+                <ScrollViewer Grid.Row="0">
+                    <ItemsControl ItemsSource="{Binding ImagePaths}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#2D2D30" CornerRadius="4" Padding="8" Margin="0,0,0,4">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="{Binding}" FontSize="11" Foreground="#B0B0B0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <TextBlock Grid.Row="1" Text="{Binding ImageCountText}" FontSize="11" Foreground="#808080" Margin="0,8,0,0"/>
+            </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="2" Spacing="8" Margin="0,0,0,12">
+            <Button Content="Add Images..." Click="AddImages_OnClick" Background="#0078D4" Foreground="White" HorizontalAlignment="Stretch"/>
+            <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="#B0B0B0" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="Cancel" Click="Cancel_OnClick" MinWidth="80" Background="#3F3F46" Foreground="#E0E0E0"/>
+            <Button Content="Create PDF" Click="CreatePdf_OnClick" MinWidth="100" Background="#0078D4" Foreground="White"/>
+        </StackPanel>
+    </Grid>
+</Window>

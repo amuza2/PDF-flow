@@ -744,6 +744,230 @@ public class PdfService : IPdfService
         }
     }
 
+    public async Task<bool> RemovePasswordAsync(string filePath, string outputPath, string password)
+    {
+        try
+        {
+            return await Task.Run(() =>
+            {
+                using var source = PdfReader.Open(filePath, password, PdfDocumentOpenMode.Import);
+                var output = new PdfDocument();
+
+                foreach (var page in source.Pages)
+                    output.AddPage(page);
+
+                output.Save(outputPath);
+                return true;
+            });
+        }
+        catch (Exception ex)
+        {
+            LogOperationError("RemovePassword", filePath, ex);
+            return false;
+        }
+    }
+
+    public async Task<bool> ImagesToPdfAsync(IList<string> imagePaths, string outputPath)
+    {
+        try
+        {
+            return await Task.Run(() =>
+            {
+                var document = new PdfDocument();
+
+                foreach (var imagePath in imagePaths)
+                {
+                    var page = document.AddPage();
+                    var img = PdfSharp.Drawing.XImage.FromFile(imagePath);
+
+                    page.Width = new PdfSharp.Drawing.XUnit(img.PixelWidth * 72.0 / img.HorizontalResolution);
+                    page.Height = new PdfSharp.Drawing.XUnit(img.PixelHeight * 72.0 / img.VerticalResolution);
+
+                    var gfx = PdfSharp.Drawing.XGraphics.FromPdfPage(page);
+                    gfx.DrawImage(img, 0, 0, page.Width.Point, page.Height.Point);
+                    gfx.Dispose();
+                }
+
+                document.Save(outputPath);
+                return true;
+            });
+        }
+        catch (Exception ex)
+        {
+            LogOperationError("ImagesToPdf", outputPath, ex);
+            return false;
+        }
+    }
+
+    public async Task<bool> AddStampAsync(string filePath, string outputPath, StampType stampType, double opacity)
+    {
+        try
+        {
+            return await Task.Run(() =>
+            {
+                using var source = PdfReader.Open(filePath, PdfDocumentOpenMode.Import);
+                var output = new PdfDocument();
+
+                foreach (var sourcePage in source.Pages)
+                    output.AddPage(sourcePage);
+
+                var stampText = stampType switch
+                {
+                    StampType.Approved => "APPROVED",
+                    StampType.Draft => "DRAFT",
+                    StampType.Confidential => "CONFIDENTIAL",
+                    StampType.Paid => "PAID",
+                    _ => "DRAFT"
+                };
+
+                var stampColor = stampType switch
+                {
+                    StampType.Approved => PdfSharp.Drawing.XColor.FromArgb((int)(opacity * 255), 0, 128, 0),
+                    StampType.Draft => PdfSharp.Drawing.XColor.FromArgb((int)(opacity * 255), 128, 128, 128),
+                    StampType.Confidential => PdfSharp.Drawing.XColor.FromArgb((int)(opacity * 255), 200, 0, 0),
+                    StampType.Paid => PdfSharp.Drawing.XColor.FromArgb((int)(opacity * 255), 0, 0, 200),
+                    _ => PdfSharp.Drawing.XColor.FromArgb((int)(opacity * 255), 128, 128, 128)
+                };
+
+                foreach (var page in output.Pages)
+                {
+                    var gfx = PdfSharp.Drawing.XGraphics.FromPdfPage(page, PdfSharp.Drawing.XGraphicsPdfPageOptions.Append);
+                    var font = new PdfSharp.Drawing.XFont("Arial", 60, PdfSharp.Drawing.XFontStyleEx.Bold);
+                    var brush = new PdfSharp.Drawing.XSolidBrush(stampColor);
+                    var pen = new PdfSharp.Drawing.XPen(stampColor, 3);
+
+                    var state = gfx.Save();
+                    var cx = page.Width.Point / 2;
+                    var cy = page.Height.Point / 2;
+                    gfx.TranslateTransform(cx, cy);
+                    gfx.RotateTransform(-30);
+
+                    var size = gfx.MeasureString(stampText, font);
+                    var rect = new PdfSharp.Drawing.XRect(-size.Width / 2 - 20, -size.Height / 2 - 10, size.Width + 40, size.Height + 20);
+                    gfx.DrawRectangle(pen, rect);
+                    gfx.DrawString(stampText, font, brush, new PdfSharp.Drawing.XPoint(-size.Width / 2, size.Height / 4));
+
+                    gfx.Restore(state);
+                    gfx.Dispose();
+                }
+
+                output.Save(outputPath);
+                return true;
+            });
+        }
+        catch (Exception ex)
+        {
+            LogOperationError("AddStamp", filePath, ex);
+            return false;
+        }
+    }
+
+    public async Task<bool> AddHeaderFooterAsync(string filePath, string outputPath, HeaderFooterOptions options)
+    {
+        try
+        {
+            return await Task.Run(() =>
+            {
+                using var source = PdfReader.Open(filePath, PdfDocumentOpenMode.Import);
+                var output = new PdfDocument();
+
+                foreach (var sourcePage in source.Pages)
+                    output.AddPage(sourcePage);
+
+                var font = new PdfSharp.Drawing.XFont("Arial", options.FontSize);
+                var r = Convert.ToInt32(options.Color.Substring(1, 2), 16);
+                var g = Convert.ToInt32(options.Color.Substring(3, 2), 16);
+                var b = Convert.ToInt32(options.Color.Substring(5, 2), 16);
+                var brush = new PdfSharp.Drawing.XSolidBrush(PdfSharp.Drawing.XColor.FromArgb(255, r, g, b));
+                var margin = 36.0;
+
+                for (int i = 0; i < output.PageCount; i++)
+                {
+                    var page = output.Pages[i];
+                    var gfx = PdfSharp.Drawing.XGraphics.FromPdfPage(page, PdfSharp.Drawing.XGraphicsPdfPageOptions.Append);
+
+                    var y = options.IsHeader ? margin : page.Height.Point - margin;
+
+                    var leftText = ResolveHeaderFooterTokens(options.LeftText, i + 1, output.PageCount);
+                    var centerText = ResolveHeaderFooterTokens(options.CenterText, i + 1, output.PageCount);
+                    var rightText = ResolveHeaderFooterTokens(options.RightText, i + 1, output.PageCount);
+
+                    if (!string.IsNullOrEmpty(leftText))
+                    {
+                        var fmt = new PdfSharp.Drawing.XStringFormat { Alignment = PdfSharp.Drawing.XStringAlignment.Near };
+                        gfx.DrawString(leftText, font, brush, new PdfSharp.Drawing.XPoint(margin, y), fmt);
+                    }
+
+                    if (!string.IsNullOrEmpty(centerText))
+                    {
+                        var fmt = new PdfSharp.Drawing.XStringFormat { Alignment = PdfSharp.Drawing.XStringAlignment.Center };
+                        gfx.DrawString(centerText, font, brush, new PdfSharp.Drawing.XPoint(page.Width.Point / 2, y), fmt);
+                    }
+
+                    if (!string.IsNullOrEmpty(rightText))
+                    {
+                        var fmt = new PdfSharp.Drawing.XStringFormat { Alignment = PdfSharp.Drawing.XStringAlignment.Far };
+                        gfx.DrawString(rightText, font, brush, new PdfSharp.Drawing.XPoint(page.Width.Point - margin, y), fmt);
+                    }
+
+                    gfx.Dispose();
+                }
+
+                output.Save(outputPath);
+                return true;
+            });
+        }
+        catch (Exception ex)
+        {
+            LogOperationError("AddHeaderFooter", filePath, ex);
+            return false;
+        }
+    }
+
+    public async Task<List<string>> SplitAllPagesAsync(string filePath, string outputFolder, string namingPattern)
+    {
+        var results = new List<string>();
+        try
+        {
+            return await Task.Run(() =>
+            {
+                using var source = PdfReader.Open(filePath, PdfDocumentOpenMode.Import);
+                var baseName = Path.GetFileNameWithoutExtension(filePath);
+
+                for (int i = 0; i < source.PageCount; i++)
+                {
+                    var outputDoc = new PdfDocument();
+                    outputDoc.AddPage(source.Pages[i]);
+
+                    var fileName = namingPattern
+                        .Replace("{original}", baseName)
+                        .Replace("{n}", (i + 1).ToString());
+                    if (!fileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+                        fileName += ".pdf";
+
+                    var outputPath = Path.Combine(outputFolder, fileName);
+                    outputDoc.Save(outputPath);
+                    results.Add(outputPath);
+                }
+
+                return results;
+            });
+        }
+        catch (Exception ex)
+        {
+            LogOperationError("SplitAllPages", filePath, ex);
+            return results;
+        }
+    }
+
+    private static string ResolveHeaderFooterTokens(string text, int pageNumber, int totalPages)
+    {
+        return text
+            .Replace("{n}", pageNumber.ToString())
+            .Replace("{total}", totalPages.ToString())
+            .Replace("{date}", DateTime.Now.ToString("yyyy-MM-dd"));
+    }
+
     private static string GetTempPath(string filePath)
     {
         var dir = Path.GetDirectoryName(filePath) ?? Path.GetTempPath();

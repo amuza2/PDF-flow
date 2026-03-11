@@ -112,6 +112,11 @@ public partial class MainWindowViewModel : ViewModelBase
     public ICommand PasswordProtectCommand { get; }
     public ICommand ShowAboutCommand { get; }
     public ICommand ShowKeyboardShortcutsCommand { get; }
+    public ICommand ImagesToPdfCommand { get; }
+    public ICommand UnlockPdfCommand { get; }
+    public ICommand StampPagesCommand { get; }
+    public ICommand AddHeaderFooterCommand { get; }
+    public ICommand SplitAllPagesCommand { get; }
 
     // Keep old name for backward compatibility in XAML bindings
     public ICommand RotatePageCommand => RotatePageCwCommand;
@@ -151,6 +156,11 @@ public partial class MainWindowViewModel : ViewModelBase
         PasswordProtectCommand = new AsyncRelayCommand(PasswordProtectAsync, CanPasswordProtect);
         ShowAboutCommand = new AsyncRelayCommand(ShowAboutAsync);
         ShowKeyboardShortcutsCommand = new AsyncRelayCommand(ShowKeyboardShortcutsAsync);
+        ImagesToPdfCommand = new AsyncRelayCommand(ImagesToPdfAsync);
+        UnlockPdfCommand = new AsyncRelayCommand(UnlockPdfAsync, CanUnlockPdf);
+        StampPagesCommand = new AsyncRelayCommand(StampPagesAsync, CanStampPages);
+        AddHeaderFooterCommand = new AsyncRelayCommand(AddHeaderFooterAsync, CanAddHeaderFooter);
+        SplitAllPagesCommand = new AsyncRelayCommand(SplitAllPagesAsync, CanSplitAllPages);
     }
 
     public void SetStorageProvider(IStorageProvider storageProvider)
@@ -477,6 +487,86 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     private bool CanPasswordProtect() => IsDocumentLoaded;
+
+    private async Task ImagesToPdfAsync()
+    {
+        if (_ownerWindow == null) return;
+
+        var vm = new ImagesToPdfViewModel(_pdfService);
+        var dialog = new ImagesToPdfDialog(vm);
+        var result = await dialog.ShowDialog<string?>(_ownerWindow);
+
+        if (!string.IsNullOrEmpty(result))
+        {
+            StatusMessage = "Opening created PDF...";
+            await OpenFilePathAsync(result);
+        }
+    }
+
+    private async Task UnlockPdfAsync()
+    {
+        if (_ownerWindow == null || CurrentDocument == null) return;
+
+        var vm = new UnlockPdfViewModel(_pdfService, CurrentDocument.FilePath);
+        var dialog = new UnlockPdfDialog(vm);
+        var result = await dialog.ShowDialog<string?>(_ownerWindow);
+
+        if (!string.IsNullOrEmpty(result))
+            StatusMessage = "PDF unlocked successfully";
+    }
+
+    private bool CanUnlockPdf() => IsDocumentLoaded;
+
+    private async Task StampPagesAsync()
+    {
+        if (_ownerWindow == null || CurrentDocument == null) return;
+
+        var vm = new StampViewModel(_pdfService, CurrentDocument.FilePath);
+        var dialog = new StampDialog(vm);
+        var result = await dialog.ShowDialog<string?>(_ownerWindow);
+
+        if (!string.IsNullOrEmpty(result))
+            StatusMessage = "Stamp applied successfully";
+    }
+
+    private bool CanStampPages() => IsDocumentLoaded;
+
+    private async Task AddHeaderFooterAsync()
+    {
+        if (_ownerWindow == null || CurrentDocument == null) return;
+
+        var vm = new HeaderFooterViewModel(_pdfService, CurrentDocument.FilePath);
+        var dialog = new HeaderFooterDialog(vm);
+        var result = await dialog.ShowDialog<string?>(_ownerWindow);
+
+        if (!string.IsNullOrEmpty(result))
+            StatusMessage = "Header/footer added successfully";
+    }
+
+    private bool CanAddHeaderFooter() => IsDocumentLoaded;
+
+    private async Task SplitAllPagesAsync()
+    {
+        if (_ownerWindow == null || CurrentDocument == null) return;
+
+        var folderResult = await _ownerWindow.StorageProvider.OpenFolderPickerAsync(
+            new FolderPickerOpenOptions { Title = "Select Output Folder" });
+
+        if (folderResult.Count == 0) return;
+
+        var outputFolder = folderResult[0].Path.LocalPath;
+        StatusMessage = "Splitting all pages...";
+
+        var results = await _pdfService.SplitAllPagesAsync(
+            CurrentDocument.FilePath, outputFolder, "{original}_page_{n}");
+
+        if (results.Count > 0)
+            StatusMessage = $"Split into {results.Count} file(s) successfully";
+        else
+            StatusMessage = "Error: Split failed";
+    }
+
+    private bool CanSplitAllPages() => IsDocumentLoaded;
 
     private async Task ExtractPageAsync()
     {
@@ -925,5 +1015,9 @@ public partial class MainWindowViewModel : ViewModelBase
         (AddWatermarkCommand as IRelayCommand)?.NotifyCanExecuteChanged();
         (AddPageNumbersCommand as IRelayCommand)?.NotifyCanExecuteChanged();
         (PasswordProtectCommand as IRelayCommand)?.NotifyCanExecuteChanged();
+        (UnlockPdfCommand as IRelayCommand)?.NotifyCanExecuteChanged();
+        (StampPagesCommand as IRelayCommand)?.NotifyCanExecuteChanged();
+        (AddHeaderFooterCommand as IRelayCommand)?.NotifyCanExecuteChanged();
+        (SplitAllPagesCommand as IRelayCommand)?.NotifyCanExecuteChanged();
     }
 }

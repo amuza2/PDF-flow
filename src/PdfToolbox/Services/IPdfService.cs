@@ -24,4 +24,9 @@ public interface IPdfService
     Task<bool> AddWatermarkAsync(string filePath, string outputPath, WatermarkOptions options);
     Task<bool> AddPageNumbersAsync(string filePath, string outputPath, PageNumberOptions options);
     Task<bool> SetPasswordAsync(string filePath, string outputPath, string? userPassword, string? ownerPassword);
+    Task<bool> RemovePasswordAsync(string filePath, string outputPath, string password);
+    Task<bool> ImagesToPdfAsync(IList<string> imagePaths, string outputPath);
+    Task<bool> AddStampAsync(string filePath, string outputPath, StampType stampType, double opacity);
+    Task<bool> AddHeaderFooterAsync(string filePath, string outputPath, HeaderFooterOptions options);
+    Task<List<string>> SplitAllPagesAsync(string filePath, string outputFolder, string namingPattern);
 }

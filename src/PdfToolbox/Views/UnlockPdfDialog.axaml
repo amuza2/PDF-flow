@@ -1,0 +1,29 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PdfToolbox.ViewModels"
+        x:Class="PdfToolbox.Views.UnlockPdfDialog"
+        x:DataType="vm:UnlockPdfViewModel"
+        Title="Unlock PDF"
+        Width="420" Height="280"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        Background="#1E1E1E">
+
+    <Grid Margin="24" RowDefinitions="Auto,Auto,Auto,*,Auto">
+        <TextBlock Grid.Row="0" Text="Unlock PDF" FontSize="18" FontWeight="SemiBold" Foreground="#E0E0E0" Margin="0,0,0,12"/>
+
+        <TextBlock Grid.Row="1" Text="Enter the document password to create an unlocked copy." FontSize="13" Foreground="#B0B0B0" TextWrapping="Wrap" Margin="0,0,0,16"/>
+
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*" Margin="0,0,0,12">
+            <TextBlock Grid.Column="0" Text="Password:" FontSize="12" Foreground="#B0B0B0" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            <TextBox Grid.Column="1" Text="{Binding Password}" PasswordChar="●" Background="#252526" Foreground="#E0E0E0" BorderBrush="#3F3F46"/>
+        </Grid>
+
+        <TextBlock Grid.Row="3" Text="{Binding StatusMessage}" FontSize="12" Foreground="#B0B0B0" TextWrapping="Wrap" VerticalAlignment="Top"/>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="Cancel" Click="Cancel_OnClick" MinWidth="80" Background="#3F3F46" Foreground="#E0E0E0"/>
+            <Button Content="Unlock" Click="Unlock_OnClick" MinWidth="80" Background="#0078D4" Foreground="White"/>
+        </StackPanel>
+    </Grid>
+</Window>
