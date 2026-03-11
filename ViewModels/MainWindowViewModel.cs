@@ -110,6 +110,8 @@ public partial class MainWindowViewModel : ViewModelBase
     public ICommand AddWatermarkCommand { get; }
     public ICommand AddPageNumbersCommand { get; }
     public ICommand PasswordProtectCommand { get; }
+    public ICommand ShowAboutCommand { get; }
+    public ICommand ShowKeyboardShortcutsCommand { get; }
 
     // Keep old name for backward compatibility in XAML bindings
     public ICommand RotatePageCommand => RotatePageCwCommand;
@@ -127,7 +129,7 @@ public partial class MainWindowViewModel : ViewModelBase
         SaveFileCommand = new AsyncRelayCommand(SaveFileAsync, CanSaveFile);
         SaveAsFileCommand = new AsyncRelayCommand(SaveAsFileAsync, CanSaveAsFile);
         ExportFileCommand = new AsyncRelayCommand(ExportFileAsync, CanExportFile);
-        CloseDocumentCommand = new RelayCommand(CloseDocument, CanCloseDocument);
+        CloseDocumentCommand = new AsyncRelayCommand(CloseDocumentAsync, CanCloseDocument);
         ExitApplicationCommand = new RelayCommand(ExitApplication);
         MergePdfsCommand = new AsyncRelayCommand(MergePdfsAsync);
         SplitPdfCommand = new AsyncRelayCommand(SplitPdfAsync, CanSplitPdf);
@@ -147,6 +149,8 @@ public partial class MainWindowViewModel : ViewModelBase
         AddWatermarkCommand = new AsyncRelayCommand(AddWatermarkAsync, CanAddWatermark);
         AddPageNumbersCommand = new AsyncRelayCommand(AddPageNumbersAsync, CanAddPageNumbers);
         PasswordProtectCommand = new AsyncRelayCommand(PasswordProtectAsync, CanPasswordProtect);
+        ShowAboutCommand = new AsyncRelayCommand(ShowAboutAsync);
+        ShowKeyboardShortcutsCommand = new AsyncRelayCommand(ShowKeyboardShortcutsAsync);
     }
 
     public void SetStorageProvider(IStorageProvider storageProvider)
@@ -291,8 +295,18 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private bool CanSaveAsFile() => IsDocumentLoaded;
 
-    private void CloseDocument()
+    private async Task CloseDocumentAsync()
     {
+        if (CurrentDocument?.IsModified == true && _ownerWindow != null)
+        {
+            var dialog = new ConfirmationDialog(
+                "Unsaved Changes",
+                "This document has unsaved changes. Are you sure you want to close it?",
+                "Close Without Saving");
+            var confirmed = await dialog.ShowDialog<bool?>(_ownerWindow);
+            if (confirmed != true) return;
+        }
+
         CurrentDocument = null;
         Pages.Clear();
         IsDocumentLoaded = false;
@@ -310,6 +324,32 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime lifetime)
             lifetime.Shutdown();
+    }
+
+    public async Task<bool> CanCloseWindowAsync()
+    {
+        if (CurrentDocument?.IsModified != true || _ownerWindow == null) return true;
+
+        var dialog = new ConfirmationDialog(
+            "Unsaved Changes",
+            "This document has unsaved changes. Are you sure you want to exit?",
+            "Exit Without Saving");
+        var confirmed = await dialog.ShowDialog<bool?>(_ownerWindow);
+        return confirmed == true;
+    }
+
+    private async Task ShowAboutAsync()
+    {
+        if (_ownerWindow == null) return;
+        var dialog = new AboutDialog();
+        await dialog.ShowDialog(_ownerWindow);
+    }
+
+    private async Task ShowKeyboardShortcutsAsync()
+    {
+        if (_ownerWindow == null) return;
+        var dialog = new KeyboardShortcutsDialog();
+        await dialog.ShowDialog(_ownerWindow);
     }
 
     // ── Dialog Launchers ─────────────────────────────────────

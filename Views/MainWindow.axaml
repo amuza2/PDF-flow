@@ -11,7 +11,8 @@
         Icon="/Assets/avalonia-logo.ico"
         Title="PDF Toolbox"
         Width="1400" Height="900"
-        MinWidth="1024" MinHeight="600">
+        MinWidth="1024" MinHeight="600"
+        DragDrop.AllowDrop="True">
 
     <Design.DataContext>
         <vm:MainWindowViewModel/>
@@ -39,7 +40,7 @@
                         <MenuItem Header="Open _Multiple..." Command="{Binding OpenMultipleFilesCommand}"/>
                         <Separator/>
                         <MenuItem Header="_Save" Command="{Binding SaveFileCommand}" InputGesture="Ctrl+S"/>
-                        <MenuItem Header="Save _As..." Command="{Binding SaveAsFileCommand}"/>
+                        <MenuItem Header="Save _As..." Command="{Binding SaveAsFileCommand}" InputGesture="Ctrl+Shift+S"/>
                         <MenuItem Header="_Export..." Command="{Binding ExportFileCommand}" InputGesture="Ctrl+E"/>
                         <Separator/>
                         <MenuItem Header="_Close Document" Command="{Binding CloseDocumentCommand}" InputGesture="Ctrl+W"/>
@@ -47,13 +48,11 @@
                     </MenuItem>
                     
                     <MenuItem Header="_Edit" Foreground="#E0E0E0">
-                        <MenuItem Header="_Undo" InputGesture="Ctrl+Z"/>
-                        <MenuItem Header="_Redo" InputGesture="Ctrl+Y"/>
+                        <MenuItem Header="_Undo" InputGesture="Ctrl+Z" IsEnabled="False"/>
+                        <MenuItem Header="_Redo" InputGesture="Ctrl+Y" IsEnabled="False"/>
                         <Separator/>
                         <MenuItem Header="Select _All Pages" InputGesture="Ctrl+A" Command="{Binding SelectAllPagesCommand}"/>
                         <MenuItem Header="_Deselect All" InputGesture="Ctrl+D" Command="{Binding ClearSelectionCommand}"/>
-                        <Separator/>
-                        <MenuItem Header="_Preferences..."/>
                     </MenuItem>
                     
                     <MenuItem Header="_Tools" Foreground="#E0E0E0">
@@ -79,10 +78,9 @@
                     </MenuItem>
                     
                     <MenuItem Header="_Help" Foreground="#E0E0E0">
-                        <MenuItem Header="_Documentation"/>
-                        <MenuItem Header="_Keyboard Shortcuts"/>
+                        <MenuItem Header="_Keyboard Shortcuts" Command="{Binding ShowKeyboardShortcutsCommand}"/>
                         <Separator/>
-                        <MenuItem Header="_About PDF Toolbox"/>
+                        <MenuItem Header="_About PDF Toolbox" Command="{Binding ShowAboutCommand}"/>
                     </MenuItem>
                 </Menu>
                 
@@ -499,15 +497,21 @@
                                 <TextBlock Text="No document selected" FontSize="{StaticResource FontSizeBodyTiny}" Foreground="{StaticResource TextPlaceholderBrush}" IsVisible="{Binding IsHomeVisible}"/>
                                 <StackPanel Spacing="4" IsVisible="{Binding IsDocumentLoaded}">
                                     <TextBlock Text="{Binding CurrentDocument.FileName}" FontSize="{StaticResource FontSizeBodyTiny}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,4,0,0">
-                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Pages:" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" Margin="0,0,8,2"/>
-                                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding CurrentDocument.PageCount}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Size:" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" Margin="0,0,8,2"/>
-                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CurrentDocument.FileSizeFormatted}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Author:" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" Margin="0,0,8,2"/>
-                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding WorkspaceDocumentAuthor}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Status:" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" Margin="0,0,8,2"/>
-                                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding WorkspaceDocumentStatus}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" Margin="0,4,0,0">
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Title:" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" Margin="0,0,8,2"/>
+                                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding WorkspaceDocumentTitle}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Pages:" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" Margin="0,0,8,2"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CurrentDocument.PageCount}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Size:" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" Margin="0,0,8,2"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CurrentDocument.FileSizeFormatted}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Author:" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" Margin="0,0,8,2"/>
+                                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding WorkspaceDocumentAuthor}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Created:" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" Margin="0,0,8,2"/>
+                                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding CurrentDocument.CreatedDate, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Modified:" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" Margin="0,0,8,2"/>
+                                        <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding CurrentDocument.ModifiedDate, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Grid.Row="6" Grid.Column="0" Text="Status:" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" Margin="0,0,8,2"/>
+                                        <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding WorkspaceDocumentStatus}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
                                     </Grid>
                                 </StackPanel>
                             </StackPanel>

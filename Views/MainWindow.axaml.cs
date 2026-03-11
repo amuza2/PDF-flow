@@ -32,6 +32,24 @@ public partial class MainWindow : Window
         }
     }
 
+    protected override async void OnClosing(WindowClosingEventArgs e)
+    {
+        base.OnClosing(e);
+        if (DataContext is MainWindowViewModel viewModel)
+        {
+            if (viewModel.CurrentDocument?.IsModified == true)
+            {
+                e.Cancel = true;
+                var canClose = await viewModel.CanCloseWindowAsync();
+                if (canClose)
+                {
+                    viewModel.CurrentDocument.IsModified = false;
+                    Close();
+                }
+            }
+        }
+    }
+
     private void PageBorder_OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel viewModel)

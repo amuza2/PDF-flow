@@ -1,0 +1,33 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PdfToolbox.Views.AboutDialog"
+        Title="About PDF Toolbox"
+        Width="400" Height="320"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        Background="#1E1E1E">
+
+    <Grid Margin="24" RowDefinitions="Auto,*,Auto">
+        <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,16">
+            <TextBlock Text="PDF Toolbox" FontSize="24" FontWeight="Bold" Foreground="#E0E0E0"/>
+            <TextBlock Text="Version 1.0" FontSize="14" Foreground="#B0B0B0"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Spacing="8">
+            <TextBlock Text="A dark, workspace-oriented PDF tool for organizing, cleaning, and exporting documents." TextWrapping="Wrap" FontSize="13" Foreground="#B0B0B0"/>
+            <Rectangle Height="1" Fill="#3F3F46" Margin="0,8"/>
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,4">
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Framework:" FontSize="11" Foreground="#808080" Margin="0,0,12,4"/>
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="Avalonia UI 11.x" FontSize="11" Foreground="#B0B0B0"/>
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="PDF Engine:" FontSize="11" Foreground="#808080" Margin="0,0,12,4"/>
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="PdfSharp + Docnet.Core" FontSize="11" Foreground="#B0B0B0"/>
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Rendering:" FontSize="11" Foreground="#808080" Margin="0,0,12,4"/>
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="SkiaSharp" FontSize="11" Foreground="#B0B0B0"/>
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="Platform:" FontSize="11" Foreground="#808080" Margin="0,0,12,4"/>
+                <TextBlock Grid.Row="3" Grid.Column="1" Text=".NET 10" FontSize="11" Foreground="#B0B0B0"/>
+            </Grid>
+        </StackPanel>
+
+        <Button Grid.Row="2" Classes="Primary" Content="Close" HorizontalAlignment="Right" Click="Close_OnClick" Margin="0,16,0,0"/>
+    </Grid>
+</Window>
