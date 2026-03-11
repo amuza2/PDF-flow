@@ -390,11 +390,12 @@
                                             <Grid Width="196" Margin="4">
                                                 <!-- Unselected card -->
                                                 <Border Padding="8" CornerRadius="6"
-                                                        Background="{StaticResource SurfaceDefaultBrush}"
+                                                        Background="{StaticResource BackgroundTertiaryBrush}"
                                                         BorderBrush="{StaticResource BorderPrimaryBrush}"
-                                                        BorderThickness="2" Cursor="Hand"
+                                                        BorderThickness="1" Cursor="Hand"
                                                         PointerPressed="PageBorder_OnPointerPressed"
-                                                        IsVisible="{Binding IsSelected, Converter={x:Static BoolConverters.Not}}">
+                                                        DoubleTapped="PageBorder_OnDoubleTapped"
+                                                        IsVisible="{Binding !IsSelected}">
                                                     <Border.ContextMenu>
                                                         <ContextMenu>
                                                             <MenuItem Header="Rotate 90° CW" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RotatePageCwCommand}"/>
@@ -436,6 +437,7 @@
                                                         BorderThickness="2" Cursor="Hand"
                                                         BoxShadow="{StaticResource ShadowSmall}"
                                                         PointerPressed="PageBorder_OnPointerPressed"
+                                                        DoubleTapped="PageBorder_OnDoubleTapped"
                                                         IsVisible="{Binding IsSelected}">
                                                     <Border.ContextMenu>
                                                         <ContextMenu>

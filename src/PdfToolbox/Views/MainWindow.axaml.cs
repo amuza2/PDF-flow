@@ -3,6 +3,7 @@ using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using CommunityToolkit.Mvvm.Input;
 using PdfToolbox.Models;
 using PdfToolbox.ViewModels;
 
@@ -212,5 +213,14 @@ public partial class MainWindow : Window
         // Click was on empty workspace area - deselect all pages
         viewModel.DeselectAllPages();
         e.Handled = true;
+    }
+
+    private async void PageBorder_OnDoubleTapped(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel viewModel) return;
+        if (sender is not Border border || border.DataContext is not PageInfo page) return;
+
+        if (viewModel.PreviewPageCommand.CanExecute(page))
+            await ((AsyncRelayCommand<PageInfo>)viewModel.PreviewPageCommand).ExecuteAsync(page);
     }
 }

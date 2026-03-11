@@ -128,6 +128,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public ICommand RemoveLayerCommand { get; }
     public ICommand MoveLayerUpCommand { get; }
     public ICommand MoveLayerDownCommand { get; }
+    public ICommand PreviewPageCommand { get; }
 
     // Keep old name for backward compatibility in XAML bindings
     public ICommand RotatePageCommand => RotatePageCwCommand;
@@ -178,6 +179,7 @@ public partial class MainWindowViewModel : ViewModelBase
         RemoveLayerCommand = new AsyncRelayCommand<string>(RemoveLayerAsync);
         MoveLayerUpCommand = new RelayCommand<string>(id => _layerService.MoveLayerUp(id!));
         MoveLayerDownCommand = new RelayCommand<string>(id => _layerService.MoveLayerDown(id!));
+        PreviewPageCommand = new AsyncRelayCommand<PageInfo>(PreviewPageAsync);
 
         _historyService.PropertyChanged += (_, e) =>
         {
@@ -857,6 +859,27 @@ public partial class MainWindowViewModel : ViewModelBase
         Pages.Move(fromIndex, toIndex);
         RenumberAndMarkModified();
         await ApplyReorderAsync();
+    }
+
+    // ── Preview ──────────────────────────────────────────────
+
+    private async Task PreviewPageAsync(PageInfo? page)
+    {
+        if (_ownerWindow == null || CurrentDocument == null || page == null) return;
+
+        try
+        {
+            // Get visible layers for preview
+            var visibleLayers = _layerService.Layers.Where(l => l.IsVisible).ToList();
+
+            var vm = new PreviewViewModel(_pdfService, CurrentDocument.FilePath, page.PageNumber, CurrentDocument.PageCount, visibleLayers);
+            var dialog = new PreviewDialog(vm);
+            await dialog.ShowDialog(_ownerWindow);
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Preview error: {ex.Message}";
+        }
     }
 
     // ── Selection ────────────────────────────────────────────
