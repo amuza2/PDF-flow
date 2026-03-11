@@ -72,8 +72,10 @@
                         <MenuItem Header="Move Page _Up" Command="{Binding MovePageUpCommand}"/>
                         <MenuItem Header="Move Page _Down" Command="{Binding MovePageDownCommand}"/>
                         <Separator/>
-                        <MenuItem Header="Add _Watermark..."/>
-                        <MenuItem Header="_Password Protect..."/>
+                        <MenuItem Header="Edit _Metadata..." Command="{Binding EditMetadataCommand}"/>
+                        <MenuItem Header="Add Page _Numbers..." Command="{Binding AddPageNumbersCommand}"/>
+                        <MenuItem Header="Add _Watermark..." Command="{Binding AddWatermarkCommand}"/>
+                        <MenuItem Header="_Password Protect..." Command="{Binding PasswordProtectCommand}"/>
                     </MenuItem>
                     
                     <MenuItem Header="_Help" Foreground="#E0E0E0">
@@ -545,8 +547,10 @@
                                 <TextBlock Text="DOCUMENT TOOLS" FontSize="{StaticResource FontSizeLabel}" FontWeight="{StaticResource FontWeightSemiBold}" Foreground="{StaticResource TextSecondaryBrush}"/>
                                 <Button Classes="Secondary" Content="Export" HorizontalAlignment="Stretch" Command="{Binding ExportFileCommand}"/>
                                 <Button Classes="Secondary" Content="Compress PDF" HorizontalAlignment="Stretch" Command="{Binding CompressPdfCommand}"/>
-                                <Button Classes="Secondary" Content="Add Watermark" HorizontalAlignment="Stretch" IsEnabled="False"/>
-                                <Button Classes="Secondary" Content="Password Protect" HorizontalAlignment="Stretch" IsEnabled="False"/>
+                                <Button Classes="Secondary" Content="Edit Metadata" HorizontalAlignment="Stretch" Command="{Binding EditMetadataCommand}"/>
+                                <Button Classes="Secondary" Content="Add Page Numbers" HorizontalAlignment="Stretch" Command="{Binding AddPageNumbersCommand}"/>
+                                <Button Classes="Secondary" Content="Add Watermark" HorizontalAlignment="Stretch" Command="{Binding AddWatermarkCommand}"/>
+                                <Button Classes="Secondary" Content="Password Protect" HorizontalAlignment="Stretch" Command="{Binding PasswordProtectCommand}"/>
                             </StackPanel>
                         </StackPanel>
                     </ScrollViewer>

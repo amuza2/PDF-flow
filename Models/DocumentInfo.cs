@@ -12,6 +12,8 @@ public class DocumentInfo
     public DateTime ModifiedDate { get; set; }
     public string? Author { get; set; }
     public string? Title { get; set; }
+    public string? Subject { get; set; }
+    public string? Keywords { get; set; }
     public bool IsModified { get; set; }
     
     public string FileSizeFormatted => FormatFileSize(FileSize);

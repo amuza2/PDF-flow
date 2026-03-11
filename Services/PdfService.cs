@@ -37,6 +37,8 @@ public class PdfService : IPdfService
                     ModifiedDate = fileInfo.LastWriteTime,
                     Title = document.Info.Title,
                     Author = document.Info.Author,
+                    Subject = document.Info.Subject,
+                    Keywords = document.Info.Keywords,
                     IsModified = false
                 };
             });
@@ -546,6 +548,198 @@ public class PdfService : IPdfService
         catch (Exception ex)
         {
             LogOperationError("ExportToText", filePath, ex);
+            return false;
+        }
+    }
+
+    public async Task<bool> UpdateMetadataAsync(string filePath, string? title, string? author, string? subject, string? keywords)
+    {
+        try
+        {
+            return await Task.Run(() =>
+            {
+                var tempPath = GetTempPath(filePath);
+                File.Copy(filePath, tempPath, true);
+
+                try
+                {
+                    using var document = PdfReader.Open(filePath, PdfDocumentOpenMode.Modify);
+                    document.Info.Title = title ?? string.Empty;
+                    document.Info.Author = author ?? string.Empty;
+                    document.Info.Subject = subject ?? string.Empty;
+                    document.Info.Keywords = keywords ?? string.Empty;
+                    document.Save(filePath);
+                    CleanupTempFile(tempPath);
+                    return true;
+                }
+                catch
+                {
+                    RestoreFromTemp(tempPath, filePath);
+                    throw;
+                }
+            });
+        }
+        catch (Exception ex)
+        {
+            LogOperationError("UpdateMetadata", filePath, ex);
+            return false;
+        }
+    }
+
+    public async Task<bool> AddWatermarkAsync(string filePath, string outputPath, WatermarkOptions options)
+    {
+        try
+        {
+            return await Task.Run(() =>
+            {
+                using var source = PdfReader.Open(filePath, PdfDocumentOpenMode.Import);
+                var output = new PdfDocument();
+
+                foreach (var sourcePage in source.Pages)
+                    output.AddPage(sourcePage);
+
+                foreach (var page in output.Pages)
+                {
+                    var gfx = PdfSharp.Drawing.XGraphics.FromPdfPage(page, PdfSharp.Drawing.XGraphicsPdfPageOptions.Append);
+                    var font = new PdfSharp.Drawing.XFont("Arial", options.FontSize);
+
+                    var r = Convert.ToInt32(options.Color.Substring(1, 2), 16);
+                    var g = Convert.ToInt32(options.Color.Substring(3, 2), 16);
+                    var b = Convert.ToInt32(options.Color.Substring(5, 2), 16);
+                    var color = PdfSharp.Drawing.XColor.FromArgb((int)(options.Opacity * 255), r, g, b);
+                    var brush = new PdfSharp.Drawing.XSolidBrush(color);
+
+                    var state = gfx.Save();
+                    var cx = page.Width.Point / 2;
+                    var cy = page.Height.Point / 2;
+                    gfx.TranslateTransform(cx, cy);
+                    gfx.RotateTransform(options.Rotation);
+
+                    var size = gfx.MeasureString(options.Text, font);
+                    gfx.DrawString(options.Text, font, brush,
+                        new PdfSharp.Drawing.XPoint(-size.Width / 2, size.Height / 4));
+
+                    gfx.Restore(state);
+                    gfx.Dispose();
+                }
+
+                output.Save(outputPath);
+                return true;
+            });
+        }
+        catch (Exception ex)
+        {
+            LogOperationError("AddWatermark", filePath, ex);
+            return false;
+        }
+    }
+
+    public async Task<bool> AddPageNumbersAsync(string filePath, string outputPath, PageNumberOptions options)
+    {
+        try
+        {
+            return await Task.Run(() =>
+            {
+                using var source = PdfReader.Open(filePath, PdfDocumentOpenMode.Import);
+                var output = new PdfDocument();
+
+                foreach (var sourcePage in source.Pages)
+                    output.AddPage(sourcePage);
+
+                var font = new PdfSharp.Drawing.XFont("Arial", options.FontSize);
+                var r = Convert.ToInt32(options.Color.Substring(1, 2), 16);
+                var g = Convert.ToInt32(options.Color.Substring(3, 2), 16);
+                var b = Convert.ToInt32(options.Color.Substring(5, 2), 16);
+                var brush = new PdfSharp.Drawing.XSolidBrush(PdfSharp.Drawing.XColor.FromArgb(255, r, g, b));
+
+                for (int i = 0; i < output.PageCount; i++)
+                {
+                    var page = output.Pages[i];
+                    var gfx = PdfSharp.Drawing.XGraphics.FromPdfPage(page, PdfSharp.Drawing.XGraphicsPdfPageOptions.Append);
+
+                    var pageNum = options.StartNumber + i;
+                    var text = options.Format.Replace("{n}", pageNum.ToString()).Replace("{total}", output.PageCount.ToString());
+                    var size = gfx.MeasureString(text, font);
+                    var margin = 36.0; // 0.5 inch
+
+                    double x, y;
+                    var format = new PdfSharp.Drawing.XStringFormat();
+
+                    switch (options.Position)
+                    {
+                        case PageNumberPosition.BottomLeft:
+                            x = margin; y = page.Height.Point - margin;
+                            format.Alignment = PdfSharp.Drawing.XStringAlignment.Near;
+                            break;
+                        case PageNumberPosition.BottomRight:
+                            x = page.Width.Point - margin; y = page.Height.Point - margin;
+                            format.Alignment = PdfSharp.Drawing.XStringAlignment.Far;
+                            break;
+                        case PageNumberPosition.TopCenter:
+                            x = page.Width.Point / 2; y = margin;
+                            format.Alignment = PdfSharp.Drawing.XStringAlignment.Center;
+                            break;
+                        case PageNumberPosition.TopLeft:
+                            x = margin; y = margin;
+                            format.Alignment = PdfSharp.Drawing.XStringAlignment.Near;
+                            break;
+                        case PageNumberPosition.TopRight:
+                            x = page.Width.Point - margin; y = margin;
+                            format.Alignment = PdfSharp.Drawing.XStringAlignment.Far;
+                            break;
+                        default: // BottomCenter
+                            x = page.Width.Point / 2; y = page.Height.Point - margin;
+                            format.Alignment = PdfSharp.Drawing.XStringAlignment.Center;
+                            break;
+                    }
+
+                    gfx.DrawString(text, font, brush, new PdfSharp.Drawing.XPoint(x, y), format);
+                    gfx.Dispose();
+                }
+
+                output.Save(outputPath);
+                return true;
+            });
+        }
+        catch (Exception ex)
+        {
+            LogOperationError("AddPageNumbers", filePath, ex);
+            return false;
+        }
+    }
+
+    public async Task<bool> SetPasswordAsync(string filePath, string outputPath, string? userPassword, string? ownerPassword)
+    {
+        try
+        {
+            return await Task.Run(() =>
+            {
+                using var source = PdfReader.Open(filePath, PdfDocumentOpenMode.Import);
+                var output = new PdfDocument();
+
+                foreach (var page in source.Pages)
+                    output.AddPage(page);
+
+                var securitySettings = output.SecuritySettings;
+
+                if (!string.IsNullOrEmpty(userPassword))
+                    securitySettings.UserPassword = userPassword;
+
+                if (!string.IsNullOrEmpty(ownerPassword))
+                    securitySettings.OwnerPassword = ownerPassword;
+
+                securitySettings.PermitPrint = true;
+                securitySettings.PermitExtractContent = false;
+                securitySettings.PermitModifyDocument = false;
+                securitySettings.PermitAnnotations = false;
+
+                output.Save(outputPath);
+                return true;
+            });
+        }
+        catch (Exception ex)
+        {
+            LogOperationError("SetPassword", filePath, ex);
             return false;
         }
     }

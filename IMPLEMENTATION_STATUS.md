@@ -253,9 +253,21 @@ This document tracks the implementation status of features designed in Phases 1-
   - Added context menus on workspace page cards (rotate, extract, delete): ✅
   - App launches and runs: 0 errors, 0 warnings: ✅
 
+**Phase 10: Post-MVP Features**
+- Implementation: 100% ✅ (4 features from Office & Productivity group)
+  - Edit Metadata (title, author, subject, keywords): ✅
+  - Add Watermark (text, font size, opacity, rotation, color): ✅
+  - Add Page Numbers (6 positions, format string, start number): ✅
+  - Password Protection (user/owner passwords, permission control): ✅
+  - New models: WatermarkOptions, PageNumberOptions, PageNumberPosition: ✅
+  - New service methods: UpdateMetadata, AddWatermark, AddPageNumbers, SetPassword: ✅
+  - New dialogs: MetadataDialog, WatermarkDialog, PageNumbersDialog, PasswordDialog: ✅
+  - Menu + right panel wiring: ✅
+  - App launches and runs: 0 errors, 0 warnings: ✅
+
 ### Overall Progress
-- **Planning**: 100% (Phases 1-9 complete)
-- **Implementation**: ~90% (All MVP workflows verified, context menus added)
+- **Planning**: 100% (Phases 1-10 complete)
+- **Implementation**: ~95% (MVP + 4 post-MVP features implemented)
 
 ---
 
@@ -263,18 +275,14 @@ This document tracks the implementation status of features designed in Phases 1-
 
 ### Immediate Priorities
 
-1. **Phase 10: Post-MVP Features**
-   - Plan and prioritize post-MVP feature groups
-   - Begin implementing high-value extensions
-
-2. **Phase 11: Quality and Testing**
+1. **Phase 11: Quality, Testing, and UX Validation Planning**
    - Define usability test scenarios
    - Define manual test scenarios
    - Define release readiness criteria
 
 ### Medium-Term Goals
 
-3. **Advanced Features**
+2. **Advanced Features**
    - Compress settings dialog
 
 6. **Add Dialogs**

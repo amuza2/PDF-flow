@@ -106,6 +106,10 @@ public partial class MainWindowViewModel : ViewModelBase
     public ICommand MovePageDownCommand { get; }
     public ICommand ZoomInCommand { get; }
     public ICommand ZoomOutCommand { get; }
+    public ICommand EditMetadataCommand { get; }
+    public ICommand AddWatermarkCommand { get; }
+    public ICommand AddPageNumbersCommand { get; }
+    public ICommand PasswordProtectCommand { get; }
 
     // Keep old name for backward compatibility in XAML bindings
     public ICommand RotatePageCommand => RotatePageCwCommand;
@@ -139,6 +143,10 @@ public partial class MainWindowViewModel : ViewModelBase
         MovePageDownCommand = new AsyncRelayCommand(MovePageDownAsync, CanMovePageDown);
         ZoomInCommand = new RelayCommand(ZoomIn);
         ZoomOutCommand = new RelayCommand(ZoomOut);
+        EditMetadataCommand = new AsyncRelayCommand(EditMetadataAsync, CanEditMetadata);
+        AddWatermarkCommand = new AsyncRelayCommand(AddWatermarkAsync, CanAddWatermark);
+        AddPageNumbersCommand = new AsyncRelayCommand(AddPageNumbersAsync, CanAddPageNumbers);
+        PasswordProtectCommand = new AsyncRelayCommand(PasswordProtectAsync, CanPasswordProtect);
     }
 
     public void SetStorageProvider(IStorageProvider storageProvider)
@@ -363,6 +371,72 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     private bool CanExportFile() => IsDocumentLoaded;
+
+    private async Task EditMetadataAsync()
+    {
+        if (_ownerWindow == null || CurrentDocument == null) return;
+
+        var vm = new MetadataViewModel(_pdfService, CurrentDocument.FilePath,
+            CurrentDocument.Title, CurrentDocument.Author, CurrentDocument.Subject, CurrentDocument.Keywords);
+        var dialog = new MetadataDialog(vm);
+        var result = await dialog.ShowDialog<bool?>(_ownerWindow);
+
+        if (result == true)
+        {
+            CurrentDocument.Title = vm.Title;
+            CurrentDocument.Author = vm.Author;
+            CurrentDocument.Subject = vm.Subject;
+            CurrentDocument.Keywords = vm.Keywords;
+            CurrentDocument.IsModified = true;
+            NotifyDocumentPropertiesChanged();
+            RefreshCommandStates();
+            StatusMessage = "Metadata updated successfully";
+        }
+    }
+
+    private bool CanEditMetadata() => IsDocumentLoaded;
+
+    private async Task AddWatermarkAsync()
+    {
+        if (_ownerWindow == null || CurrentDocument == null) return;
+
+        var vm = new WatermarkViewModel(_pdfService, CurrentDocument.FilePath);
+        var dialog = new WatermarkDialog(vm);
+        var result = await dialog.ShowDialog<string?>(_ownerWindow);
+
+        if (!string.IsNullOrEmpty(result))
+            StatusMessage = "Watermark applied successfully";
+    }
+
+    private bool CanAddWatermark() => IsDocumentLoaded;
+
+    private async Task AddPageNumbersAsync()
+    {
+        if (_ownerWindow == null || CurrentDocument == null) return;
+
+        var vm = new PageNumbersViewModel(_pdfService, CurrentDocument.FilePath);
+        var dialog = new PageNumbersDialog(vm);
+        var result = await dialog.ShowDialog<string?>(_ownerWindow);
+
+        if (!string.IsNullOrEmpty(result))
+            StatusMessage = "Page numbers added successfully";
+    }
+
+    private bool CanAddPageNumbers() => IsDocumentLoaded;
+
+    private async Task PasswordProtectAsync()
+    {
+        if (_ownerWindow == null || CurrentDocument == null) return;
+
+        var vm = new PasswordViewModel(_pdfService, CurrentDocument.FilePath);
+        var dialog = new PasswordDialog(vm);
+        var result = await dialog.ShowDialog<string?>(_ownerWindow);
+
+        if (!string.IsNullOrEmpty(result))
+            StatusMessage = "Password protection applied successfully";
+    }
+
+    private bool CanPasswordProtect() => IsDocumentLoaded;
 
     private async Task ExtractPageAsync()
     {
@@ -807,5 +881,9 @@ public partial class MainWindowViewModel : ViewModelBase
         (ClearSelectionCommand as IRelayCommand)?.NotifyCanExecuteChanged();
         (MovePageUpCommand as IRelayCommand)?.NotifyCanExecuteChanged();
         (MovePageDownCommand as IRelayCommand)?.NotifyCanExecuteChanged();
+        (EditMetadataCommand as IRelayCommand)?.NotifyCanExecuteChanged();
+        (AddWatermarkCommand as IRelayCommand)?.NotifyCanExecuteChanged();
+        (AddPageNumbersCommand as IRelayCommand)?.NotifyCanExecuteChanged();
+        (PasswordProtectCommand as IRelayCommand)?.NotifyCanExecuteChanged();
     }
 }

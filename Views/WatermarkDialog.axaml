@@ -1,0 +1,49 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PdfToolbox.ViewModels"
+        x:Class="PdfToolbox.Views.WatermarkDialog"
+        x:DataType="vm:WatermarkViewModel"
+        Title="Add Watermark"
+        Width="500" Height="480"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        Background="#1E1E1E">
+
+    <Grid Margin="24" RowDefinitions="Auto,*,Auto">
+        <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,16">
+            <TextBlock Text="Add Text Watermark" FontSize="18" FontWeight="SemiBold" Foreground="#E0E0E0"/>
+            <TextBlock Text="{Binding FileName, StringFormat='Source: {0}'}" FontSize="12" Foreground="#808080"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Spacing="12">
+            <StackPanel Spacing="4">
+                <TextBlock Text="Watermark Text" FontSize="12" Foreground="#B0B0B0"/>
+                <TextBox Text="{Binding Text}" Watermark="Enter watermark text"/>
+            </StackPanel>
+            <Grid ColumnDefinitions="*,16,*">
+                <StackPanel Grid.Column="0" Spacing="4">
+                    <TextBlock Text="Font Size" FontSize="12" Foreground="#B0B0B0"/>
+                    <NumericUpDown Value="{Binding FontSize}" Minimum="8" Maximum="200" Increment="4"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="4">
+                    <TextBlock Text="Rotation (degrees)" FontSize="12" Foreground="#B0B0B0"/>
+                    <NumericUpDown Value="{Binding Rotation}" Minimum="-90" Maximum="90" Increment="15"/>
+                </StackPanel>
+            </Grid>
+            <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Opacity, StringFormat='Opacity: {0:P0}'}" FontSize="12" Foreground="#B0B0B0"/>
+                <Slider Value="{Binding Opacity}" Minimum="0.05" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+            </StackPanel>
+            <StackPanel Spacing="4">
+                <TextBlock Text="Color (hex)" FontSize="12" Foreground="#B0B0B0"/>
+                <TextBox Text="{Binding Color}" Watermark="#808080"/>
+            </StackPanel>
+            <TextBlock Text="{Binding StatusMessage}" FontSize="11" Foreground="#808080"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
+            <Button Classes="Secondary" Content="Cancel" Click="Cancel_OnClick"/>
+            <Button Classes="Primary" Content="Apply Watermark" Click="Apply_OnClick"/>
+        </StackPanel>
+    </Grid>
+</Window>
