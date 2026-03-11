@@ -24,15 +24,24 @@ public partial class MainWindow : Window
         KeyDown += MainWindow_OnKeyDown;
     }
 
-    private void DocumentSwitcher_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    private async void DocumentSwitcher_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel viewModel) return;
+        if (sender is not ComboBox comboBox) return;
         if (e.AddedItems.Count == 0) return;
         
         var selectedDoc = e.AddedItems[0] as DocumentInfo;
-        if (selectedDoc != null && viewModel.SwitchDocumentCommand.CanExecute(selectedDoc))
+        if (selectedDoc != null && selectedDoc.FilePath != viewModel.CurrentDocument?.FilePath)
         {
-            viewModel.SwitchDocumentCommand.Execute(selectedDoc);
+            if (viewModel.SwitchDocumentCommand.CanExecute(selectedDoc))
+            {
+                await ((AsyncRelayCommand<DocumentInfo>)viewModel.SwitchDocumentCommand).ExecuteAsync(selectedDoc);
+            }
+        }
+        else
+        {
+            // Sync ComboBox selection with current document
+            comboBox.SelectedItem = viewModel.CurrentDocument;
         }
     }
 

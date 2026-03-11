@@ -290,7 +290,6 @@
                                 <TextBlock Text="Document:" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" VerticalAlignment="Center" IsVisible="{Binding OpenedDocuments.Count}"/>
                                 <ComboBox x:Name="DocumentSwitcher"
                                           ItemsSource="{Binding OpenedDocuments}" 
-                                          SelectedItem="{Binding CurrentDocument}"
                                           MinWidth="200"
                                           FontSize="11"
                                           IsVisible="{Binding OpenedDocuments.Count}"
