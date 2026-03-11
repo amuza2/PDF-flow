@@ -100,6 +100,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public ICommand MergePdfsCommand { get; }
     public ICommand SplitPdfCommand { get; }
     public ICommand CompressPdfCommand { get; }
+    public ICommand BatchProcessingCommand { get; }
     public ICommand RotatePageCwCommand { get; }
     public ICommand RotatePageCcwCommand { get; }
     public ICommand RotatePage180Command { get; }
@@ -151,6 +152,7 @@ public partial class MainWindowViewModel : ViewModelBase
         MergePdfsCommand = new AsyncRelayCommand(MergePdfsAsync);
         SplitPdfCommand = new AsyncRelayCommand(SplitPdfAsync, CanSplitPdf);
         CompressPdfCommand = new AsyncRelayCommand(CompressPdfAsync, CanCompressPdf);
+        BatchProcessingCommand = new AsyncRelayCommand(BatchProcessingAsync);
         RotatePageCwCommand = new AsyncRelayCommand(() => RotateSelectedAsync(90), CanRotatePage);
         RotatePageCcwCommand = new AsyncRelayCommand(() => RotateSelectedAsync(-90), CanRotatePage);
         RotatePage180Command = new AsyncRelayCommand(() => RotateSelectedAsync(180), CanRotatePage);
@@ -416,6 +418,15 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     // ── Dialog Launchers ─────────────────────────────────────
+
+    private async Task BatchProcessingAsync()
+    {
+        if (_ownerWindow == null) return;
+
+        var vm = new BatchProcessingViewModel(_pdfService);
+        var dialog = new BatchProcessingDialog(vm);
+        await dialog.ShowDialog(_ownerWindow);
+    }
 
     private async Task MergePdfsAsync()
     {
