@@ -27,4 +27,10 @@ public partial class PageInfo : ObservableObject
     
     [ObservableProperty]
     private byte[]? _thumbnailData;
+    
+    [ObservableProperty]
+    private bool _isDragOver;
+    
+    [ObservableProperty]
+    private bool _showDropIndicatorBefore;
 }

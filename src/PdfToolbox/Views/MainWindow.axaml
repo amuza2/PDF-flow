@@ -388,6 +388,11 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="models:PageInfo">
                                             <Grid Width="196" Margin="4">
+                                                <!-- Drop indicator (shown before this page during drag) -->
+                                                <Border Width="4" Background="#0078D4" CornerRadius="2" 
+                                                        HorizontalAlignment="Left" Margin="-8,0,0,0"
+                                                        IsVisible="{Binding ShowDropIndicatorBefore}"/>
+                                                
                                                 <!-- Unselected card -->
                                                 <Border Padding="8" CornerRadius="6"
                                                         Background="{StaticResource BackgroundTertiaryBrush}"

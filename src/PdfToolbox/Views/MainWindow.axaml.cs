@@ -226,6 +226,12 @@ public partial class MainWindow : Window
 
         if (e.Data.Contains("PageDragIndex"))
         {
+            // Clear all drop indicators
+            foreach (var page in viewModel.Pages)
+            {
+                page.ShowDropIndicatorBefore = false;
+            }
+            
             var fromStr = e.Data.Get("PageDragIndex") as string;
             if (int.TryParse(fromStr, out var fromIndex))
             {
@@ -241,9 +247,24 @@ public partial class MainWindow : Window
 
     private void PageBorder_OnDragOver(object? sender, DragEventArgs e)
     {
+        if (DataContext is not MainWindowViewModel viewModel) return;
+        
         if (e.Data.Contains("PageDragIndex"))
         {
             e.DragEffects = DragDropEffects.Move;
+            
+            // Show drop indicator
+            if (sender is Border border && border.DataContext is PageInfo targetPage)
+            {
+                // Clear all drop indicators first
+                foreach (var page in viewModel.Pages)
+                {
+                    page.ShowDropIndicatorBefore = false;
+                }
+                
+                // Show indicator at target position
+                targetPage.ShowDropIndicatorBefore = true;
+            }
         }
         else
         {
