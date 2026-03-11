@@ -25,6 +25,11 @@ public partial class StampViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isProcessing;
 
+    /// <summary>
+    /// The resulting layer created by ApplyAsync. Read by MainWindowViewModel.
+    /// </summary>
+    public StampLayer? ResultLayer { get; private set; }
+
     public StampViewModel(IPdfService pdfService, string filePath)
     {
         _pdfService = pdfService;
@@ -33,41 +38,15 @@ public partial class StampViewModel : ViewModelBase
 
     public async Task<string?> ApplyAsync(Window owner)
     {
-        var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        ResultLayer = new StampLayer
         {
-            Title = "Save Stamped PDF",
-            SuggestedFileName = System.IO.Path.GetFileNameWithoutExtension(_filePath) + "_stamped.pdf",
-            FileTypeChoices = new[] { new FilePickerFileType("PDF Files") { Patterns = new[] { "*.pdf" } } },
-            DefaultExtension = "pdf"
-        });
+            Name = $"Stamp: {SelectedStamp}",
+            StampType = SelectedStamp,
+            Opacity = Opacity
+        };
 
-        if (file?.Path is null) return null;
-
-        IsProcessing = true;
-        StatusMessage = "Applying stamp...";
-
-        try
-        {
-            var outputPath = file.Path.LocalPath;
-            var success = await _pdfService.AddStampAsync(_filePath, outputPath, SelectedStamp, Opacity);
-
-            if (success)
-            {
-                StatusMessage = $"Stamp '{SelectedStamp}' applied successfully";
-                return outputPath;
-            }
-
-            StatusMessage = "Error: Failed to apply stamp";
-            return null;
-        }
-        catch (Exception ex)
-        {
-            StatusMessage = $"Error: {ex.Message}";
-            return null;
-        }
-        finally
-        {
-            IsProcessing = false;
-        }
+        StatusMessage = "Layer created";
+        await Task.CompletedTask;
+        return _filePath;
     }
 }

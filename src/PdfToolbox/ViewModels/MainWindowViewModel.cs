@@ -21,9 +21,14 @@ namespace PdfToolbox.ViewModels;
 public partial class MainWindowViewModel : ViewModelBase
 {
     private readonly IPdfService _pdfService;
+    private readonly LayerService _layerService = new();
+    private readonly HistoryService _historyService = new();
     private IStorageProvider? _storageProvider;
     private Window? _ownerWindow;
     private int? _lastSelectedPageNumber;
+
+    public LayerService LayerService => _layerService;
+    public HistoryService HistoryService => _historyService;
 
     [ObservableProperty]
     private DocumentInfo? _currentDocument;
@@ -117,6 +122,12 @@ public partial class MainWindowViewModel : ViewModelBase
     public ICommand StampPagesCommand { get; }
     public ICommand AddHeaderFooterCommand { get; }
     public ICommand SplitAllPagesCommand { get; }
+    public ICommand UndoCommand { get; }
+    public ICommand RedoCommand { get; }
+    public ICommand ToggleLayerVisibilityCommand { get; }
+    public ICommand RemoveLayerCommand { get; }
+    public ICommand MoveLayerUpCommand { get; }
+    public ICommand MoveLayerDownCommand { get; }
 
     // Keep old name for backward compatibility in XAML bindings
     public ICommand RotatePageCommand => RotatePageCwCommand;
@@ -161,6 +172,19 @@ public partial class MainWindowViewModel : ViewModelBase
         StampPagesCommand = new AsyncRelayCommand(StampPagesAsync, CanStampPages);
         AddHeaderFooterCommand = new AsyncRelayCommand(AddHeaderFooterAsync, CanAddHeaderFooter);
         SplitAllPagesCommand = new AsyncRelayCommand(SplitAllPagesAsync, CanSplitAllPages);
+        UndoCommand = new AsyncRelayCommand(UndoAsync, () => _historyService.CanUndo);
+        RedoCommand = new AsyncRelayCommand(RedoAsync, () => _historyService.CanRedo);
+        ToggleLayerVisibilityCommand = new RelayCommand<string>(ToggleLayerVisibility);
+        RemoveLayerCommand = new AsyncRelayCommand<string>(RemoveLayerAsync);
+        MoveLayerUpCommand = new RelayCommand<string>(id => _layerService.MoveLayerUp(id!));
+        MoveLayerDownCommand = new RelayCommand<string>(id => _layerService.MoveLayerDown(id!));
+
+        _historyService.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(HistoryService.CanUndo) or nameof(HistoryService.CanRedo))
+                RefreshCommandStates();
+        };
+        _layerService.LayersChanged += async (_, _) => await RefreshThumbnailsWithLayersAsync();
     }
 
     public void SetStorageProvider(IStorageProvider storageProvider)
@@ -258,6 +282,21 @@ public partial class MainWindowViewModel : ViewModelBase
         try
         {
             StatusMessage = "Saving document...";
+
+            // Apply visible layers before saving
+            var visibleLayers = _layerService.Layers.Where(l => l.IsVisible).ToList();
+            if (visibleLayers.Count > 0)
+            {
+                var tempPath = Path.Combine(Path.GetTempPath(), $"pdftoolbox_save_{Guid.NewGuid():N}.pdf");
+                var layerSuccess = await _pdfService.ApplyLayersAsync(CurrentDocument.FilePath, tempPath, visibleLayers);
+                if (layerSuccess)
+                {
+                    File.Copy(tempPath, CurrentDocument.FilePath, true);
+                    try { File.Delete(tempPath); } catch { }
+                    _layerService.Clear();
+                }
+            }
+
             var success = await _pdfService.SaveDocumentAsync(CurrentDocument.FilePath, CurrentDocument.FilePath);
             if (success)
             {
@@ -288,13 +327,26 @@ public partial class MainWindowViewModel : ViewModelBase
             if (file?.Path is null) return;
 
             var savePath = file.Path.LocalPath;
-            var success = await _pdfService.SaveDocumentAsync(CurrentDocument.FilePath, savePath);
+
+            // Apply visible layers to the output
+            var visibleLayers = _layerService.Layers.Where(l => l.IsVisible).ToList();
+            bool success;
+            if (visibleLayers.Count > 0)
+            {
+                success = await _pdfService.ApplyLayersAsync(CurrentDocument.FilePath, savePath, visibleLayers);
+            }
+            else
+            {
+                success = await _pdfService.SaveDocumentAsync(CurrentDocument.FilePath, savePath);
+            }
+
             if (!success) { StatusMessage = "Error: Could not save document"; return; }
 
             CurrentDocument.FilePath = savePath;
             CurrentDocument.FileName = Path.GetFileName(savePath);
             CurrentDocument.ModifiedDate = DateTime.Now;
             CurrentDocument.IsModified = false;
+            _layerService.Clear();
             AddRecentFile(savePath);
             NotifyDocumentPropertiesChanged();
             RefreshCommandStates();
@@ -456,11 +508,10 @@ public partial class MainWindowViewModel : ViewModelBase
         var dialog = new WatermarkDialog(vm);
         var result = await dialog.ShowDialog<string?>(_ownerWindow);
 
-        if (!string.IsNullOrEmpty(result))
+        if (!string.IsNullOrEmpty(result) && vm.ResultLayer != null)
         {
-            StatusMessage = "Watermark applied — reloading document...";
-            await OpenFilePathAsync(filePath);
-            StatusMessage = "Watermark applied successfully";
+            _layerService.AddLayer(vm.ResultLayer);
+            StatusMessage = $"Watermark layer added: {vm.ResultLayer.Name}";
         }
     }
 
@@ -474,8 +525,11 @@ public partial class MainWindowViewModel : ViewModelBase
         var dialog = new PageNumbersDialog(vm);
         var result = await dialog.ShowDialog<string?>(_ownerWindow);
 
-        if (!string.IsNullOrEmpty(result))
-            StatusMessage = "Page numbers added successfully";
+        if (!string.IsNullOrEmpty(result) && vm.ResultLayer != null)
+        {
+            _layerService.AddLayer(vm.ResultLayer);
+            StatusMessage = $"Page numbers layer added: {vm.ResultLayer.Name}";
+        }
     }
 
     private bool CanAddPageNumbers() => IsDocumentLoaded;
@@ -531,8 +585,11 @@ public partial class MainWindowViewModel : ViewModelBase
         var dialog = new StampDialog(vm);
         var result = await dialog.ShowDialog<string?>(_ownerWindow);
 
-        if (!string.IsNullOrEmpty(result))
-            StatusMessage = "Stamp applied successfully";
+        if (!string.IsNullOrEmpty(result) && vm.ResultLayer != null)
+        {
+            _layerService.AddLayer(vm.ResultLayer);
+            StatusMessage = $"Stamp layer added: {vm.ResultLayer.Name}";
+        }
     }
 
     private bool CanStampPages() => IsDocumentLoaded;
@@ -545,8 +602,11 @@ public partial class MainWindowViewModel : ViewModelBase
         var dialog = new HeaderFooterDialog(vm);
         var result = await dialog.ShowDialog<string?>(_ownerWindow);
 
-        if (!string.IsNullOrEmpty(result))
-            StatusMessage = "Header/footer added successfully";
+        if (!string.IsNullOrEmpty(result) && vm.ResultLayer != null)
+        {
+            _layerService.AddLayer(vm.ResultLayer);
+            StatusMessage = $"Layer added: {vm.ResultLayer.Name}";
+        }
     }
 
     private bool CanAddHeaderFooter() => IsDocumentLoaded;
@@ -616,6 +676,7 @@ public partial class MainWindowViewModel : ViewModelBase
             var selectedPages = Pages.Where(p => p.IsSelected).ToList();
             if (selectedPages.Count == 0) return;
 
+            PushHistorySnapshot(HistoryActionType.PageRotated, $"Rotate {selectedPages.Count} page(s) {degrees}°");
             StatusMessage = $"Rotating {selectedPages.Count} page(s)...";
 
             foreach (var page in selectedPages)
@@ -662,6 +723,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         try
         {
+            PushHistorySnapshot(HistoryActionType.PageDeleted, $"Delete {selectedPages.Count} page(s)");
             StatusMessage = $"Deleting {selectedPages.Count} page(s)...";
 
             foreach (var page in selectedPages)
@@ -697,6 +759,7 @@ public partial class MainWindowViewModel : ViewModelBase
         var index = Pages.IndexOf(selected);
         if (index <= 0) return;
 
+        PushHistorySnapshot(HistoryActionType.PagesReordered, "Move page up");
         Pages.Move(index, index - 1);
         RenumberAndMarkModified();
         await ApplyReorderAsync();
@@ -715,6 +778,7 @@ public partial class MainWindowViewModel : ViewModelBase
         var index = Pages.IndexOf(selected);
         if (index >= Pages.Count - 1) return;
 
+        PushHistorySnapshot(HistoryActionType.PagesReordered, "Move page down");
         Pages.Move(index, index + 1);
         RenumberAndMarkModified();
         await ApplyReorderAsync();
@@ -762,6 +826,7 @@ public partial class MainWindowViewModel : ViewModelBase
         if (fromIndex < 0 || fromIndex >= Pages.Count || toIndex < 0 || toIndex >= Pages.Count || fromIndex == toIndex)
             return;
 
+        PushHistorySnapshot(HistoryActionType.PagesReordered, $"Move page {fromIndex + 1} to position {toIndex + 1}");
         Pages.Move(fromIndex, toIndex);
         RenumberAndMarkModified();
         await ApplyReorderAsync();
@@ -887,6 +952,10 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         CurrentDocument = document;
 
+        // Clear layers and history for the new document
+        _layerService.Clear();
+        _historyService.Clear();
+
         var pages = await _pdfService.GetPagesAsync(filePath);
         Pages.Clear();
         foreach (var page in pages)
@@ -894,6 +963,9 @@ public partial class MainWindowViewModel : ViewModelBase
             page.OriginalPageNumber = page.PageNumber;
             Pages.Add(page);
         }
+
+        // Save initial state as first history entry
+        PushHistorySnapshot(HistoryActionType.DocumentOpened, "Document opened");
 
         AddRecentFile(filePath);
         IsDocumentLoaded = true;
@@ -987,6 +1059,133 @@ public partial class MainWindowViewModel : ViewModelBase
         }
     }
 
+    // ── Undo / Redo ───────────────────────────────────────────
+
+    private async Task UndoAsync()
+    {
+        if (CurrentDocument == null) return;
+        try
+        {
+            StatusMessage = "Undoing...";
+            if (_historyService.Undo(CurrentDocument.FilePath))
+            {
+                await ReloadDocumentAfterHistoryChange();
+                StatusMessage = "Undo successful";
+            }
+        }
+        catch (Exception ex) { StatusMessage = $"Undo failed: {ex.Message}"; }
+    }
+
+    private async Task RedoAsync()
+    {
+        if (CurrentDocument == null) return;
+        try
+        {
+            StatusMessage = "Redoing...";
+            if (_historyService.Redo(CurrentDocument.FilePath))
+            {
+                await ReloadDocumentAfterHistoryChange();
+                StatusMessage = "Redo successful";
+            }
+        }
+        catch (Exception ex) { StatusMessage = $"Redo failed: {ex.Message}"; }
+    }
+
+    public async Task JumpToHistoryAsync(int index)
+    {
+        if (CurrentDocument == null) return;
+        try
+        {
+            if (_historyService.JumpTo(index, CurrentDocument.FilePath))
+            {
+                await ReloadDocumentAfterHistoryChange();
+                StatusMessage = $"Restored to: {_historyService.Entries[index].Description}";
+            }
+        }
+        catch (Exception ex) { StatusMessage = $"History jump failed: {ex.Message}"; }
+    }
+
+    private async Task ReloadDocumentAfterHistoryChange()
+    {
+        if (CurrentDocument == null) return;
+        var filePath = CurrentDocument.FilePath;
+        var pages = await _pdfService.GetPagesAsync(filePath);
+        Pages.Clear();
+        foreach (var p in pages) Pages.Add(p);
+        CurrentDocument.PageCount = Pages.Count;
+        CurrentDocument.IsModified = true;
+        NotifyDocumentPropertiesChanged();
+        RefreshCommandStates();
+        await LoadThumbnailsAsync();
+    }
+
+    private void PushHistorySnapshot(HistoryActionType actionType, string description)
+    {
+        if (CurrentDocument == null) return;
+        _historyService.PushSnapshot(CurrentDocument.FilePath, actionType, description);
+    }
+
+    // ── Layer Management ────────────────────────────────────
+
+    private void ToggleLayerVisibility(string? id)
+    {
+        if (string.IsNullOrEmpty(id)) return;
+        _layerService.ToggleVisibility(id);
+    }
+
+    private async Task RemoveLayerAsync(string? id)
+    {
+        if (string.IsNullOrEmpty(id)) return;
+        _layerService.RemoveLayer(id);
+        StatusMessage = "Layer removed";
+        await Task.CompletedTask;
+    }
+
+    private async Task RefreshThumbnailsWithLayersAsync()
+    {
+        if (CurrentDocument == null) return;
+
+        var visibleLayers = _layerService.Layers.Where(l => l.IsVisible).ToList();
+        if (visibleLayers.Count == 0)
+        {
+            // No visible layers — render base thumbnails
+            await LoadThumbnailsAsync();
+            return;
+        }
+
+        IsLoadingThumbnails = true;
+        try
+        {
+            // Create a temp file with layers composited for thumbnail rendering
+            var tempComposited = Path.Combine(Path.GetTempPath(), $"pdftoolbox_preview_{Guid.NewGuid():N}.pdf");
+            var success = await _pdfService.ApplyLayersAsync(CurrentDocument.FilePath, tempComposited, visibleLayers);
+            if (success)
+            {
+                for (int i = 0; i < Pages.Count; i++)
+                {
+                    var thumbBytes = await _pdfService.RenderPageThumbnailAsync(tempComposited, i + 1, 200, 280);
+                    if (thumbBytes != null)
+                        Pages[i].ThumbnailData = thumbBytes;
+                }
+                try { File.Delete(tempComposited); } catch { }
+            }
+            else
+            {
+                // Fallback to base thumbnails
+                await LoadThumbnailsAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Layer preview failed: {ex.Message}";
+            await LoadThumbnailsAsync();
+        }
+        finally
+        {
+            IsLoadingThumbnails = false;
+        }
+    }
+
     // ── Property Notification Helpers ────────────────────────
 
     private void NotifyDocumentPropertiesChanged()
@@ -1042,5 +1241,7 @@ public partial class MainWindowViewModel : ViewModelBase
         (StampPagesCommand as IRelayCommand)?.NotifyCanExecuteChanged();
         (AddHeaderFooterCommand as IRelayCommand)?.NotifyCanExecuteChanged();
         (SplitAllPagesCommand as IRelayCommand)?.NotifyCanExecuteChanged();
+        (UndoCommand as IRelayCommand)?.NotifyCanExecuteChanged();
+        (RedoCommand as IRelayCommand)?.NotifyCanExecuteChanged();
     }
 }

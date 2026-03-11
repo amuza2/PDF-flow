@@ -39,6 +39,11 @@ public partial class PageNumbersViewModel : ViewModelBase
     public static PageNumberPosition PositionTopLeft => PageNumberPosition.TopLeft;
     public static PageNumberPosition PositionTopRight => PageNumberPosition.TopRight;
 
+    /// <summary>
+    /// The resulting layer created by ApplyAsync. Read by MainWindowViewModel.
+    /// </summary>
+    public PageNumbersLayer? ResultLayer { get; private set; }
+
     public PageNumbersViewModel(IPdfService pdfService, string filePath)
     {
         _pdfService = pdfService;
@@ -48,17 +53,6 @@ public partial class PageNumbersViewModel : ViewModelBase
 
     public async Task<string?> ApplyAsync(Window owner)
     {
-        var sp = owner.StorageProvider;
-        var file = await sp.SaveFilePickerAsync(new FilePickerSaveOptions
-        {
-            Title = "Save PDF with Page Numbers",
-            SuggestedFileName = System.IO.Path.GetFileNameWithoutExtension(_filePath) + "_numbered.pdf",
-            FileTypeChoices = new[] { new FilePickerFileType("PDF Files") { Patterns = new[] { "*.pdf" } } },
-            DefaultExtension = "pdf"
-        });
-        if (file?.Path is null) return null;
-
-        StatusMessage = "Adding page numbers...";
         var options = new PageNumberOptions
         {
             Position = Position,
@@ -68,9 +62,14 @@ public partial class PageNumbersViewModel : ViewModelBase
             Color = Color
         };
 
-        var outputPath = file.Path.LocalPath;
-        var result = await _pdfService.AddPageNumbersAsync(_filePath, outputPath, options);
-        StatusMessage = result ? "Page numbers added" : "Failed to add page numbers";
-        return result ? outputPath : null;
+        ResultLayer = new PageNumbersLayer
+        {
+            Name = $"Page Numbers ({Position})",
+            Options = options
+        };
+
+        StatusMessage = "Layer created";
+        await Task.CompletedTask;
+        return _filePath;
     }
 }

@@ -998,6 +998,155 @@ public class PdfService : IPdfService
             .Replace("{date}", DateTime.Now.ToString("yyyy-MM-dd"));
     }
 
+    public async Task<bool> ApplyLayersAsync(string filePath, string outputPath, IList<DocumentLayer> layers)
+    {
+        try
+        {
+            return await Task.Run(() =>
+            {
+                var processingPath = GetTempPath(filePath);
+                File.Copy(filePath, processingPath, true);
+                try
+                {
+                    using var document = PdfReader.Open(processingPath, PdfDocumentOpenMode.Modify);
+                    var fo = new PdfSharp.Drawing.XPdfFontOptions(PdfSharp.Pdf.PdfFontEncoding.Unicode);
+                    foreach (var layer in layers)
+                    {
+                        if (!layer.IsVisible) continue;
+                        var tp = layer.TargetPages?.Count > 0
+                            ? layer.TargetPages.Distinct().Where(p => p >= 1 && p <= document.PageCount).ToHashSet()
+                            : null;
+                        switch (layer)
+                        {
+                            case WatermarkLayer wl: ApplyWatermarkToDoc(document, wl.Options, tp, fo); break;
+                            case PageNumbersLayer pnl: ApplyPageNumbersToDoc(document, pnl.Options, fo); break;
+                            case StampLayer sl: ApplyStampToDoc(document, sl.StampType, sl.Opacity, tp, fo); break;
+                            case HeaderFooterLayer hfl: ApplyHeaderFooterToDoc(document, hfl.Options, fo); break;
+                        }
+                    }
+                    document.Save(outputPath);
+                    CleanupTempFile(processingPath);
+                    return true;
+                }
+                catch { CleanupTempFile(processingPath); throw; }
+            });
+        }
+        catch (Exception ex) { LogOperationError("ApplyLayers", filePath, ex); return false; }
+    }
+
+    private static void ApplyWatermarkToDoc(PdfDocument doc, WatermarkOptions opt, HashSet<int>? tp, PdfSharp.Drawing.XPdfFontOptions fo)
+    {
+        var font = new PdfSharp.Drawing.XFont("Helvetica", opt.FontSize, PdfSharp.Drawing.XFontStyleEx.Regular, fo);
+        var r = Convert.ToInt32(opt.Color.Substring(1, 2), 16);
+        var g = Convert.ToInt32(opt.Color.Substring(3, 2), 16);
+        var b = Convert.ToInt32(opt.Color.Substring(5, 2), 16);
+        var opacity = Math.Clamp(opt.Opacity, 0.0, 1.0);
+        var bR = (int)Math.Round((r * opacity) + (255 * (1.0 - opacity)));
+        var bG = (int)Math.Round((g * opacity) + (255 * (1.0 - opacity)));
+        var bB = (int)Math.Round((b * opacity) + (255 * (1.0 - opacity)));
+        var brush = new PdfSharp.Drawing.XSolidBrush(PdfSharp.Drawing.XColor.FromArgb(255, bR, bG, bB));
+        for (int i = 0; i < doc.PageCount; i++)
+        {
+            if (tp != null && !tp.Contains(i + 1)) continue;
+            var page = doc.Pages[i];
+            var gfx = PdfSharp.Drawing.XGraphics.FromPdfPage(page, PdfSharp.Drawing.XGraphicsPdfPageOptions.Prepend);
+            var state = gfx.Save();
+            gfx.TranslateTransform(page.Width.Point / 2, page.Height.Point / 2);
+            gfx.RotateTransform(opt.Rotation);
+            var size = gfx.MeasureString(opt.Text, font);
+            gfx.DrawString(opt.Text, font, brush, new PdfSharp.Drawing.XPoint(-size.Width / 2, size.Height / 4));
+            gfx.Restore(state);
+            gfx.Dispose();
+        }
+    }
+
+    private static void ApplyPageNumbersToDoc(PdfDocument doc, PageNumberOptions opt, PdfSharp.Drawing.XPdfFontOptions fo)
+    {
+        var font = new PdfSharp.Drawing.XFont("Helvetica", opt.FontSize, PdfSharp.Drawing.XFontStyleEx.Regular, fo);
+        var r = Convert.ToInt32(opt.Color.Substring(1, 2), 16);
+        var g = Convert.ToInt32(opt.Color.Substring(3, 2), 16);
+        var b = Convert.ToInt32(opt.Color.Substring(5, 2), 16);
+        var brush = new PdfSharp.Drawing.XSolidBrush(PdfSharp.Drawing.XColor.FromArgb(255, r, g, b));
+        var margin = 36.0;
+        for (int i = 0; i < doc.PageCount; i++)
+        {
+            var page = doc.Pages[i];
+            var gfx = PdfSharp.Drawing.XGraphics.FromPdfPage(page, PdfSharp.Drawing.XGraphicsPdfPageOptions.Append);
+            var pageNum = opt.StartNumber + i;
+            var text = opt.Format.Replace("{n}", pageNum.ToString()).Replace("{total}", doc.PageCount.ToString());
+            double x, y;
+            var fmt = new PdfSharp.Drawing.XStringFormat();
+            switch (opt.Position)
+            {
+                case PageNumberPosition.BottomLeft: x = margin; y = page.Height.Point - margin; fmt.Alignment = PdfSharp.Drawing.XStringAlignment.Near; break;
+                case PageNumberPosition.BottomRight: x = page.Width.Point - margin; y = page.Height.Point - margin; fmt.Alignment = PdfSharp.Drawing.XStringAlignment.Far; break;
+                case PageNumberPosition.TopCenter: x = page.Width.Point / 2; y = margin; fmt.Alignment = PdfSharp.Drawing.XStringAlignment.Center; break;
+                case PageNumberPosition.TopLeft: x = margin; y = margin; fmt.Alignment = PdfSharp.Drawing.XStringAlignment.Near; break;
+                case PageNumberPosition.TopRight: x = page.Width.Point - margin; y = margin; fmt.Alignment = PdfSharp.Drawing.XStringAlignment.Far; break;
+                default: x = page.Width.Point / 2; y = page.Height.Point - margin; fmt.Alignment = PdfSharp.Drawing.XStringAlignment.Center; break;
+            }
+            gfx.DrawString(text, font, brush, new PdfSharp.Drawing.XPoint(x, y), fmt);
+            gfx.Dispose();
+        }
+    }
+
+    private static void ApplyStampToDoc(PdfDocument doc, StampType stampType, double opacity, HashSet<int>? tp, PdfSharp.Drawing.XPdfFontOptions fo)
+    {
+        var stampText = stampType switch { StampType.Approved => "APPROVED", StampType.Draft => "DRAFT", StampType.Confidential => "CONFIDENTIAL", StampType.Paid => "PAID", _ => "DRAFT" };
+        var o = (int)(Math.Clamp(opacity, 0.0, 1.0) * 255);
+        var stampColor = stampType switch
+        {
+            StampType.Approved => PdfSharp.Drawing.XColor.FromArgb(o, 0, 128, 0),
+            StampType.Draft => PdfSharp.Drawing.XColor.FromArgb(o, 128, 128, 128),
+            StampType.Confidential => PdfSharp.Drawing.XColor.FromArgb(o, 200, 0, 0),
+            StampType.Paid => PdfSharp.Drawing.XColor.FromArgb(o, 0, 0, 200),
+            _ => PdfSharp.Drawing.XColor.FromArgb(o, 128, 128, 128)
+        };
+        var font = new PdfSharp.Drawing.XFont("Helvetica", 60, PdfSharp.Drawing.XFontStyleEx.Bold, fo);
+        var brush = new PdfSharp.Drawing.XSolidBrush(stampColor);
+        var pen = new PdfSharp.Drawing.XPen(stampColor, 3);
+        for (int i = 0; i < doc.PageCount; i++)
+        {
+            if (tp != null && !tp.Contains(i + 1)) continue;
+            var page = doc.Pages[i];
+            var gfx = PdfSharp.Drawing.XGraphics.FromPdfPage(page, PdfSharp.Drawing.XGraphicsPdfPageOptions.Append);
+            var state = gfx.Save();
+            gfx.TranslateTransform(page.Width.Point / 2, page.Height.Point / 2);
+            gfx.RotateTransform(-30);
+            var size = gfx.MeasureString(stampText, font);
+            gfx.DrawRectangle(pen, new PdfSharp.Drawing.XRect(-size.Width / 2 - 20, -size.Height / 2 - 10, size.Width + 40, size.Height + 20));
+            gfx.DrawString(stampText, font, brush, new PdfSharp.Drawing.XPoint(-size.Width / 2, size.Height / 4));
+            gfx.Restore(state);
+            gfx.Dispose();
+        }
+    }
+
+    private static void ApplyHeaderFooterToDoc(PdfDocument doc, HeaderFooterOptions opt, PdfSharp.Drawing.XPdfFontOptions fo)
+    {
+        var font = new PdfSharp.Drawing.XFont("Helvetica", opt.FontSize, PdfSharp.Drawing.XFontStyleEx.Regular, fo);
+        var r = Convert.ToInt32(opt.Color.Substring(1, 2), 16);
+        var g = Convert.ToInt32(opt.Color.Substring(3, 2), 16);
+        var b = Convert.ToInt32(opt.Color.Substring(5, 2), 16);
+        var brush = new PdfSharp.Drawing.XSolidBrush(PdfSharp.Drawing.XColor.FromArgb(255, r, g, b));
+        var margin = 36.0;
+        for (int i = 0; i < doc.PageCount; i++)
+        {
+            var page = doc.Pages[i];
+            var gfx = PdfSharp.Drawing.XGraphics.FromPdfPage(page, PdfSharp.Drawing.XGraphicsPdfPageOptions.Append);
+            var y = opt.IsHeader ? margin : page.Height.Point - margin;
+            var left = ResolveHeaderFooterTokens(opt.LeftText, i + 1, doc.PageCount);
+            var center = ResolveHeaderFooterTokens(opt.CenterText, i + 1, doc.PageCount);
+            var right = ResolveHeaderFooterTokens(opt.RightText, i + 1, doc.PageCount);
+            if (!string.IsNullOrEmpty(left))
+                gfx.DrawString(left, font, brush, new PdfSharp.Drawing.XPoint(margin, y), new PdfSharp.Drawing.XStringFormat { Alignment = PdfSharp.Drawing.XStringAlignment.Near });
+            if (!string.IsNullOrEmpty(center))
+                gfx.DrawString(center, font, brush, new PdfSharp.Drawing.XPoint(page.Width.Point / 2, y), new PdfSharp.Drawing.XStringFormat { Alignment = PdfSharp.Drawing.XStringAlignment.Center });
+            if (!string.IsNullOrEmpty(right))
+                gfx.DrawString(right, font, brush, new PdfSharp.Drawing.XPoint(page.Width.Point - margin, y), new PdfSharp.Drawing.XStringFormat { Alignment = PdfSharp.Drawing.XStringAlignment.Far });
+            gfx.Dispose();
+        }
+    }
+
     private static string GetTempPath(string filePath)
     {
         var dir = Path.GetDirectoryName(filePath) ?? Path.GetTempPath();

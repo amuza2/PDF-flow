@@ -43,6 +43,11 @@ public partial class HeaderFooterViewModel : ViewModelBase
         _filePath = filePath;
     }
 
+    /// <summary>
+    /// The resulting layer created by ApplyAsync. Read by MainWindowViewModel.
+    /// </summary>
+    public HeaderFooterLayer? ResultLayer { get; private set; }
+
     public async Task<string?> ApplyAsync(Window owner)
     {
         if (string.IsNullOrWhiteSpace(LeftText) && string.IsNullOrWhiteSpace(CenterText) && string.IsNullOrWhiteSpace(RightText))
@@ -51,52 +56,24 @@ public partial class HeaderFooterViewModel : ViewModelBase
             return null;
         }
 
-        var suffix = IsHeader ? "_header" : "_footer";
-        var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        var options = new HeaderFooterOptions
         {
-            Title = "Save PDF with Header/Footer",
-            SuggestedFileName = System.IO.Path.GetFileNameWithoutExtension(_filePath) + suffix + ".pdf",
-            FileTypeChoices = new[] { new FilePickerFileType("PDF Files") { Patterns = new[] { "*.pdf" } } },
-            DefaultExtension = "pdf"
-        });
+            LeftText = LeftText,
+            CenterText = CenterText,
+            RightText = RightText,
+            IsHeader = IsHeader,
+            FontSize = FontSize,
+            Color = Color
+        };
 
-        if (file?.Path is null) return null;
-
-        IsProcessing = true;
-        StatusMessage = IsHeader ? "Adding header..." : "Adding footer...";
-
-        try
+        ResultLayer = new HeaderFooterLayer
         {
-            var outputPath = file.Path.LocalPath;
-            var options = new HeaderFooterOptions
-            {
-                LeftText = LeftText,
-                CenterText = CenterText,
-                RightText = RightText,
-                IsHeader = IsHeader,
-                FontSize = FontSize,
-                Color = Color
-            };
+            Name = IsHeader ? "Header" : "Footer",
+            Options = options
+        };
 
-            var success = await _pdfService.AddHeaderFooterAsync(_filePath, outputPath, options);
-
-            if (success)
-            {
-                StatusMessage = IsHeader ? "Header added successfully" : "Footer added successfully";
-                return outputPath;
-            }
-
-            StatusMessage = "Error: Failed to add header/footer";
-            return null;
-        }
-        catch (Exception ex)
-        {
-            StatusMessage = $"Error: {ex.Message}";
-            return null;
-        }
-        finally
-        {
-            IsProcessing = false;
-        }
+        StatusMessage = "Layer created";
+        await Task.CompletedTask;
+        return _filePath;
     }
 }

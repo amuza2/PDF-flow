@@ -20,6 +20,29 @@ public partial class MainWindow : Window
 
         AddHandler(DragDrop.DropEvent, Window_OnDrop);
         AddHandler(DragDrop.DragOverEvent, Window_OnDragOver);
+        KeyDown += MainWindow_OnKeyDown;
+    }
+
+    private void MainWindow_OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel viewModel) return;
+
+        if (e.KeyModifiers == KeyModifiers.Control)
+        {
+            switch (e.Key)
+            {
+                case Key.Z:
+                    if (viewModel.UndoCommand.CanExecute(null))
+                        viewModel.UndoCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.Y:
+                    if (viewModel.RedoCommand.CanExecute(null))
+                        viewModel.RedoCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+            }
+        }
     }
 
     protected override void OnOpened(EventArgs e)

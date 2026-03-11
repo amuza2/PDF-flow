@@ -29,4 +29,10 @@ public interface IPdfService
     Task<bool> AddStampAsync(string filePath, string outputPath, StampType stampType, double opacity);
     Task<bool> AddHeaderFooterAsync(string filePath, string outputPath, HeaderFooterOptions options);
     Task<List<string>> SplitAllPagesAsync(string filePath, string outputFolder, string namingPattern);
+    
+    /// <summary>
+    /// Apply all visible layers to a PDF, writing the result to outputPath.
+    /// Used for preview rendering and export with non-destructive layers.
+    /// </summary>
+    Task<bool> ApplyLayersAsync(string filePath, string outputPath, IList<DocumentLayer> layers);
 }

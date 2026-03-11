@@ -36,6 +36,11 @@ public partial class WatermarkViewModel : ViewModelBase
 
     public string FileName { get; }
 
+    /// <summary>
+    /// The resulting layer created by ApplyAsync. Read by MainWindowViewModel.
+    /// </summary>
+    public WatermarkLayer? ResultLayer { get; private set; }
+
     public WatermarkViewModel(IPdfService pdfService, string filePath, IEnumerable<int>? targetPages = null)
     {
         _pdfService = pdfService;
@@ -52,7 +57,6 @@ public partial class WatermarkViewModel : ViewModelBase
             return null;
         }
 
-        StatusMessage = "Applying watermark...";
         var options = new WatermarkOptions
         {
             Text = Text,
@@ -62,34 +66,15 @@ public partial class WatermarkViewModel : ViewModelBase
             Color = Color
         };
 
-        try
+        ResultLayer = new WatermarkLayer
         {
-            var tempPath = Path.Combine(
-                Path.GetDirectoryName(_filePath) ?? Path.GetTempPath(),
-                $".~watermark_{Path.GetFileName(_filePath)}");
+            Name = $"Watermark: {Text}",
+            Options = options,
+            TargetPages = _targetPages.Count > 0 ? _targetPages : null
+        };
 
-            var result = await _pdfService.AddWatermarkAsync(_filePath, tempPath, options, _targetPages);
-
-            if (result && File.Exists(tempPath))
-            {
-                File.Copy(tempPath, _filePath, true);
-                File.Delete(tempPath);
-                StatusMessage = "Watermark applied";
-                return _filePath;
-            }
-
-            if (File.Exists(tempPath)) File.Delete(tempPath);
-            StatusMessage = "Failed to apply watermark";
-            return null;
-        }
-        catch (Exception ex)
-        {
-            StatusMessage = $"Error: {ex.GetType().Name}: {ex.Message}";
-            if (ex.InnerException != null)
-            {
-                StatusMessage += $" | Inner: {ex.InnerException.Message}";
-            }
-            return null;
-        }
+        StatusMessage = "Layer created";
+        await Task.CompletedTask;
+        return _filePath;
     }
 }
