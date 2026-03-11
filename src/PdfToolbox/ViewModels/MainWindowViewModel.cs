@@ -218,6 +218,10 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (_storageProvider == null) { StatusMessage = "Error: Storage provider not initialized"; return; }
 
+        // Check for unsaved changes before opening new document
+        if (!await PromptSaveChangesAsync())
+            return; // User cancelled
+
         try
         {
             var fileTypes = new FilePickerFileType[]
@@ -937,8 +941,42 @@ public partial class MainWindowViewModel : ViewModelBase
 
     // ── Document Loading ─────────────────────────────────────
 
+    private async Task<bool> PromptSaveChangesAsync()
+    {
+        if (CurrentDocument == null || !CurrentDocument.IsModified)
+            return true; // No unsaved changes, proceed
+
+        if (_ownerWindow == null)
+            return true; // Can't show dialog, proceed anyway
+
+        var dialog = new Views.MessageBoxView
+        {
+            Title = "Unsaved Changes",
+            Message = $"Do you want to save changes to '{CurrentDocument.FileName}'?",
+            Buttons = Views.MessageBoxButtons.SaveDontSaveCancel
+        };
+
+        var result = await dialog.ShowDialog<Views.MessageBoxResult>(_ownerWindow);
+
+        switch (result)
+        {
+            case Views.MessageBoxResult.Save:
+                await SaveFileAsync();
+                return !CurrentDocument.IsModified; // Only proceed if save succeeded
+            case Views.MessageBoxResult.DontSave:
+                return true; // Discard changes and proceed
+            case Views.MessageBoxResult.Cancel:
+            default:
+                return false; // Cancel operation
+        }
+    }
+
     public async Task OpenRecentFileAsync(string filePath)
     {
+        // Check for unsaved changes before opening new document
+        if (!await PromptSaveChangesAsync())
+            return; // User cancelled
+
         if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
         {
             StatusMessage = "Recent file not found";
@@ -953,6 +991,10 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public async Task OpenFilePathAsync(string filePath)
     {
+        // Check for unsaved changes before opening new document
+        if (!await PromptSaveChangesAsync())
+            return; // User cancelled
+
         if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
         {
             StatusMessage = "Dropped file not found";
