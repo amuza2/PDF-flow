@@ -367,7 +367,8 @@
                             </StackPanel>
                         </Border>
 
-                        <ScrollViewer Padding="24" PointerPressed="Workspace_OnPointerPressed">
+                        <ScrollViewer Padding="24" PointerPressed="Workspace_OnPointerPressed" 
+                                      HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                             <StackPanel Spacing="16">
                                 <!-- Document info bar -->
                                 <Border Background="{StaticResource BackgroundSecondaryBrush}" BorderBrush="{StaticResource BorderPrimaryBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
@@ -384,16 +385,17 @@
                                 </Border>
 
                                 <!-- Page thumbnail grid -->
-                                <ItemsControl ItemsSource="{Binding Pages}">
-                                    <ItemsControl.RenderTransform>
+                                <Border RenderTransformOrigin="0,0">
+                                    <Border.RenderTransform>
                                         <ScaleTransform ScaleX="{Binding ZoomLevel, Converter={x:Static local:ZoomPercentToScaleConverter.Instance}}" 
                                                         ScaleY="{Binding ZoomLevel, Converter={x:Static local:ZoomPercentToScaleConverter.Instance}}"/>
-                                    </ItemsControl.RenderTransform>
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <WrapPanel Orientation="Horizontal"/>
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
+                                    </Border.RenderTransform>
+                                    <ItemsControl ItemsSource="{Binding Pages}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel Orientation="Horizontal"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="models:PageInfo">
                                             <Grid Width="196" Margin="4">
@@ -503,6 +505,7 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
+                                </Border>
                             </StackPanel>
                         </ScrollViewer>
                     </Grid>
