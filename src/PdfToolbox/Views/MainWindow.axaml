@@ -141,16 +141,7 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="models:PageInfo">
                                         <Grid>
-                                            <!-- Drop indicator (shown before this page during drag) -->
-                                            <Border Height="4" Background="#0078D4" CornerRadius="2" 
-                                                    VerticalAlignment="Top" Margin="0,-6,0,0"
-                                                    IsVisible="{Binding ShowDropIndicatorBefore}"/>
-                                            
                                             <Border PointerPressed="PageBorder_OnPointerPressed"
-                                                    PointerMoved="PageBorder_OnPointerMoved"
-                                                    DragDrop.AllowDrop="True"
-                                                    DragDrop.Drop="PageBorder_OnDrop"
-                                                    DragDrop.DragOver="PageBorder_OnDragOver"
                                                     Padding="8"
                                                     Margin="0,0,0,8"
                                                     BorderBrush="{StaticResource BorderPrimaryBrush}"
@@ -209,10 +200,6 @@
                                             </Border>
 
                                             <Border PointerPressed="PageBorder_OnPointerPressed"
-                                                    PointerMoved="PageBorder_OnPointerMoved"
-                                                    DragDrop.AllowDrop="True"
-                                                    DragDrop.Drop="PageBorder_OnDrop"
-                                                    DragDrop.DragOver="PageBorder_OnDragOver"
                                                     Padding="8"
                                                     Margin="0,0,0,8"
                                                     BorderBrush="{StaticResource SelectionBorderBrush}"
@@ -396,13 +383,13 @@
                                                 <Grid.Width>
                                                     <Binding Path="$parent[Window].((vm:MainWindowViewModel)DataContext).ZoomLevel" Converter="{x:Static local:ZoomToWidthConverter.Instance}"/>
                                                 </Grid.Width>
+                                                <!-- Drop indicator (shown before this page during drag) -->
+                                                <Border Width="4" Background="#0078D4" CornerRadius="2" 
+                                                        HorizontalAlignment="Left" Margin="-8,0,0,0"
+                                                        IsVisible="{Binding ShowDropIndicatorBefore}"/>
+                                                
                                                 <Viewbox Stretch="Uniform">
                                                     <Grid Width="196">
-                                                        <!-- Drop indicator (shown before this page during drag) -->
-                                                        <Border Width="4" Background="#0078D4" CornerRadius="2" 
-                                                                HorizontalAlignment="Left" Margin="-8,0,0,0"
-                                                                IsVisible="{Binding ShowDropIndicatorBefore}"/>
-                                                        
                                                         <!-- Unselected card -->
                                                         <Border Padding="8" CornerRadius="6"
                                                         Background="{StaticResource BackgroundTertiaryBrush}"
