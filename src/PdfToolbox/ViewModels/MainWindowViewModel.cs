@@ -1165,7 +1165,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private async Task RefreshThumbnailsWithLayersAsync()
     {
-        if (CurrentDocument == null) return;
+        if (CurrentDocument == null || Pages.Count == 0) return;
 
         var visibleLayers = _layerService.Layers.Where(l => l.IsVisible).ToList();
         
