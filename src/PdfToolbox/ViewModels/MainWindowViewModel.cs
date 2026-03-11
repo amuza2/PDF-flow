@@ -1271,7 +1271,7 @@ public partial class MainWindowViewModel : ViewModelBase
             for (int i = 0; i < Pages.Count; i++)
             {
                 var thumbBytes = await _pdfService.RenderPageThumbnailWithLayersAsync(
-                    CurrentDocument.FilePath, 
+                    CurrentDocument.WorkingFilePath, 
                     i + 1, 
                     200, 
                     280, 
