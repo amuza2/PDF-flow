@@ -20,7 +20,7 @@ public class PdfService : IPdfService
                 if (!fileInfo.Exists)
                     return null;
 
-                using var document = PdfReader.Open(filePath, PdfDocumentOpenMode.ReadOnly);
+                using var document = PdfReader.Open(filePath, PdfDocumentOpenMode.Import);
                 
                 return new DocumentInfo
                 {
@@ -49,7 +49,7 @@ public class PdfService : IPdfService
             return await Task.Run(() =>
             {
                 var pages = new List<PageInfo>();
-                using var document = PdfReader.Open(filePath, PdfDocumentOpenMode.ReadOnly);
+                using var document = PdfReader.Open(filePath, PdfDocumentOpenMode.Import);
 
                 for (int i = 0; i < document.PageCount; i++)
                 {

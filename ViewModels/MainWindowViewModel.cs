@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.IO;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Avalonia.Platform.Storage;
@@ -15,12 +16,16 @@ public partial class MainWindowViewModel : ViewModelBase
 {
     private readonly IPdfService _pdfService;
     private IStorageProvider? _storageProvider;
+    private int? _lastSelectedPageNumber;
 
     [ObservableProperty]
     private DocumentInfo? _currentDocument;
 
     [ObservableProperty]
     private ObservableCollection<PageInfo> _pages = new();
+
+    [ObservableProperty]
+    private ObservableCollection<string> _recentFiles = new();
 
     [ObservableProperty]
     private string _statusMessage = "Ready";
@@ -37,6 +42,37 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private double _zoomLevel = 100.0;
 
+    public bool IsHomeVisible => !IsDocumentLoaded;
+    public bool IsWorkspaceVisible => IsDocumentLoaded;
+    public bool HasRecentFiles => RecentFiles.Count > 0;
+    public bool IsDocumentModified => CurrentDocument?.IsModified == true;
+    public string WorkspaceDocumentStatus => IsDocumentModified ? "Unsaved changes" : "All changes saved";
+    public string WorkspaceSubtitle => CurrentDocument == null
+        ? "Open or drop a PDF to begin organizing pages."
+        : HasSelection
+            ? $"{SelectedPageCount} selected of {Pages.Count} page(s)"
+            : $"{Pages.Count} page(s) loaded and ready for editing";
+
+    public string WorkspaceHint => CurrentDocument == null
+        ? "Use Open PDF, click a recent file, or drop a document into the workspace."
+        : HasSelection
+            ? "Use Rotate, Delete, or Extract on the current selection. Ctrl+Click adds or removes pages from the selection."
+            : "Click a page to select it. Ctrl+Click toggles multi-select.";
+
+    public string HomeRecentFilesSubtitle => HasRecentFiles
+        ? "Reopen your latest PDF documents and continue where you left off."
+        : "Open a document to start building your recent-files history.";
+
+    public string HomeDropHint => HasRecentFiles
+        ? "Open a new PDF, drop one into the workspace, or continue from the list on the right."
+        : "Drop a PDF here, use Open PDF, or start with one of the planned workflows.";
+
+    public bool ShowRecentFilesEmptyState => !HasRecentFiles;
+
+    public string HomeRecentFilesSummary => HasRecentFiles
+        ? $"{RecentFiles.Count} recent file(s) available"
+        : "No recent files yet";
+
     public ICommand OpenFileCommand { get; }
     public ICommand SaveFileCommand { get; }
     public ICommand ExportFileCommand { get; }
@@ -47,6 +83,8 @@ public partial class MainWindowViewModel : ViewModelBase
     public ICommand RotatePageCommand { get; }
     public ICommand DeletePageCommand { get; }
     public ICommand ExtractPageCommand { get; }
+    public ICommand SelectAllPagesCommand { get; }
+    public ICommand ClearSelectionCommand { get; }
 
     public MainWindowViewModel() : this(new PdfService())
     {
@@ -56,16 +94,18 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         _pdfService = pdfService;
         
-        OpenFileCommand = new RelayCommand(async () => await OpenFileAsync());
-        SaveFileCommand = new RelayCommand(async () => await SaveFileAsync(), CanSaveFile);
+        OpenFileCommand = new AsyncRelayCommand(OpenFileAsync);
+        SaveFileCommand = new AsyncRelayCommand(SaveFileAsync, CanSaveFile);
         ExportFileCommand = new RelayCommand(ExportFile, CanExportFile);
         CloseDocumentCommand = new RelayCommand(CloseDocument, CanCloseDocument);
         MergePdfsCommand = new RelayCommand(MergePdfs);
         SplitPdfCommand = new RelayCommand(SplitPdf, CanSplitPdf);
         CompressPdfCommand = new RelayCommand(CompressPdf, CanCompressPdf);
-        RotatePageCommand = new RelayCommand(async () => await RotatePageAsync(), CanRotatePage);
-        DeletePageCommand = new RelayCommand(async () => await DeletePageAsync(), CanDeletePage);
+        RotatePageCommand = new AsyncRelayCommand(RotatePageAsync, CanRotatePage);
+        DeletePageCommand = new AsyncRelayCommand(DeletePageAsync, CanDeletePage);
         ExtractPageCommand = new RelayCommand(ExtractPage, CanExtractPage);
+        SelectAllPagesCommand = new RelayCommand(SelectAllPages, CanSelectAllPages);
+        ClearSelectionCommand = new RelayCommand(ClearSelection, CanClearSelection);
     }
 
     public void SetStorageProvider(IStorageProvider storageProvider)
@@ -106,17 +146,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 var document = await _pdfService.OpenDocumentAsync(filePath);
                 if (document != null)
                 {
-                    CurrentDocument = document;
-                    
-                    var pages = await _pdfService.GetPagesAsync(filePath);
-                    Pages.Clear();
-                    foreach (var page in pages)
-                    {
-                        Pages.Add(page);
-                    }
-                    
-                    IsDocumentLoaded = true;
-                    StatusMessage = $"Loaded: {document.FileName} ({document.PageCount} pages)";
+                    await LoadDocumentAsync(document, filePath);
                 }
                 else
                 {
@@ -145,6 +175,8 @@ public partial class MainWindowViewModel : ViewModelBase
                 {
                     CurrentDocument.IsModified = false;
                 }
+                OnPropertyChanged(nameof(IsDocumentModified));
+                OnPropertyChanged(nameof(WorkspaceDocumentStatus));
                 StatusMessage = "Document saved successfully";
             }
             else
@@ -172,8 +204,20 @@ public partial class MainWindowViewModel : ViewModelBase
         CurrentDocument = null;
         Pages.Clear();
         IsDocumentLoaded = false;
+        _lastSelectedPageNumber = null;
         HasSelection = false;
         SelectedPageCount = 0;
+        OnPropertyChanged(nameof(IsHomeVisible));
+        OnPropertyChanged(nameof(IsWorkspaceVisible));
+        OnPropertyChanged(nameof(HasRecentFiles));
+        OnPropertyChanged(nameof(HomeRecentFilesSubtitle));
+        OnPropertyChanged(nameof(HomeDropHint));
+        OnPropertyChanged(nameof(ShowRecentFilesEmptyState));
+        OnPropertyChanged(nameof(HomeRecentFilesSummary));
+        OnPropertyChanged(nameof(WorkspaceSubtitle));
+        OnPropertyChanged(nameof(WorkspaceHint));
+        OnPropertyChanged(nameof(IsDocumentModified));
+        OnPropertyChanged(nameof(WorkspaceDocumentStatus));
         StatusMessage = "Ready";
     }
 
@@ -219,6 +263,8 @@ public partial class MainWindowViewModel : ViewModelBase
             {
                 CurrentDocument.IsModified = true;
             }
+            OnPropertyChanged(nameof(IsDocumentModified));
+            OnPropertyChanged(nameof(WorkspaceDocumentStatus));
             StatusMessage = $"Rotated {selectedPages.Count} page(s)";
         }
         catch (Exception ex)
@@ -262,6 +308,8 @@ public partial class MainWindowViewModel : ViewModelBase
                 CurrentDocument.PageCount = Pages.Count;
                 CurrentDocument.IsModified = true;
             }
+            OnPropertyChanged(nameof(IsDocumentModified));
+            OnPropertyChanged(nameof(WorkspaceDocumentStatus));
 
             HasSelection = false;
             SelectedPageCount = 0;
@@ -282,19 +330,121 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private bool CanExtractPage() => HasSelection;
 
-    public void TogglePageSelection(PageInfo page)
+    public async Task OpenRecentFileAsync(string filePath)
     {
+        if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+        {
+            StatusMessage = "Recent file not found";
+            RemoveRecentFile(filePath);
+            return;
+        }
+
+        var document = await _pdfService.OpenDocumentAsync(filePath);
+        if (document == null)
+        {
+            StatusMessage = "Error: Could not open recent PDF file";
+            return;
+        }
+
+        await LoadDocumentAsync(document, filePath);
+    }
+
+    public async Task OpenFilePathAsync(string filePath)
+    {
+        if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+        {
+            StatusMessage = "Dropped file not found";
+            return;
+        }
+
+        if (!string.Equals(Path.GetExtension(filePath), ".pdf", StringComparison.OrdinalIgnoreCase))
+        {
+            StatusMessage = "Only PDF files are supported";
+            return;
+        }
+
+        StatusMessage = "Opening dropped document...";
+
+        var document = await _pdfService.OpenDocumentAsync(filePath);
+        if (document == null)
+        {
+            StatusMessage = "Error: Could not open dropped PDF file";
+            return;
+        }
+
+        await LoadDocumentAsync(document, filePath);
+    }
+
+    public void ClearRecentFiles()
+    {
+        RecentFiles.Clear();
+        OnPropertyChanged(nameof(HasRecentFiles));
+        OnPropertyChanged(nameof(HomeRecentFilesSubtitle));
+        OnPropertyChanged(nameof(HomeDropHint));
+        OnPropertyChanged(nameof(ShowRecentFilesEmptyState));
+        OnPropertyChanged(nameof(HomeRecentFilesSummary));
+        OnPropertyChanged(nameof(WorkspaceSubtitle));
+        OnPropertyChanged(nameof(WorkspaceHint));
+        StatusMessage = "Recent files cleared";
+    }
+
+    public void TogglePageSelection(PageInfo? page)
+    {
+        if (page == null)
+        {
+            return;
+        }
+
         page.IsSelected = !page.IsSelected;
+        _lastSelectedPageNumber = page.PageNumber;
         UpdateSelectionState();
     }
 
-    public void SelectPage(PageInfo page)
+    public void SelectAllPages()
     {
+        if (Pages.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var page in Pages)
+        {
+            page.IsSelected = true;
+        }
+
+        _lastSelectedPageNumber = Pages.LastOrDefault()?.PageNumber;
+        UpdateSelectionState();
+    }
+
+    public void ClearSelection()
+    {
+        if (Pages.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var page in Pages)
+        {
+            page.IsSelected = false;
+        }
+
+        _lastSelectedPageNumber = null;
+        UpdateSelectionState();
+    }
+
+    public void SelectPage(PageInfo? page)
+    {
+        if (page == null)
+        {
+            return;
+        }
+
         foreach (var p in Pages)
         {
             p.IsSelected = false;
         }
         page.IsSelected = true;
+        _lastSelectedPageNumber = page.PageNumber;
         UpdateSelectionState();
     }
 
@@ -302,6 +452,78 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         SelectedPageCount = Pages.Count(p => p.IsSelected);
         HasSelection = SelectedPageCount > 0;
+        OnPropertyChanged(nameof(WorkspaceSubtitle));
+        OnPropertyChanged(nameof(WorkspaceHint));
         StatusMessage = HasSelection ? $"{SelectedPageCount} page(s) selected" : "Ready";
+    }
+
+    private bool CanSelectAllPages() => IsDocumentLoaded && Pages.Count > 0 && SelectedPageCount < Pages.Count;
+
+    private bool CanClearSelection() => HasSelection;
+
+    private async Task LoadDocumentAsync(DocumentInfo document, string filePath)
+    {
+        CurrentDocument = document;
+
+        var pages = await _pdfService.GetPagesAsync(filePath);
+        Pages.Clear();
+        foreach (var page in pages)
+        {
+            Pages.Add(page);
+        }
+
+        AddRecentFile(filePath);
+        IsDocumentLoaded = true;
+        HasSelection = false;
+        SelectedPageCount = 0;
+        _lastSelectedPageNumber = null;
+        OnPropertyChanged(nameof(IsHomeVisible));
+        OnPropertyChanged(nameof(IsWorkspaceVisible));
+        OnPropertyChanged(nameof(HasRecentFiles));
+        OnPropertyChanged(nameof(HomeRecentFilesSubtitle));
+        OnPropertyChanged(nameof(HomeDropHint));
+        OnPropertyChanged(nameof(ShowRecentFilesEmptyState));
+        OnPropertyChanged(nameof(HomeRecentFilesSummary));
+        OnPropertyChanged(nameof(WorkspaceSubtitle));
+        OnPropertyChanged(nameof(WorkspaceHint));
+        OnPropertyChanged(nameof(IsDocumentModified));
+        OnPropertyChanged(nameof(WorkspaceDocumentStatus));
+        StatusMessage = $"Loaded: {document.FileName} ({document.PageCount} pages)";
+    }
+
+    private void AddRecentFile(string filePath)
+    {
+        RemoveRecentFile(filePath);
+        RecentFiles.Insert(0, filePath);
+
+        while (RecentFiles.Count > 8)
+        {
+            RecentFiles.RemoveAt(RecentFiles.Count - 1);
+        }
+
+        OnPropertyChanged(nameof(HasRecentFiles));
+        OnPropertyChanged(nameof(HomeRecentFilesSubtitle));
+        OnPropertyChanged(nameof(HomeDropHint));
+        OnPropertyChanged(nameof(ShowRecentFilesEmptyState));
+        OnPropertyChanged(nameof(HomeRecentFilesSummary));
+    }
+
+    private void RemoveRecentFile(string? filePath)
+    {
+        if (string.IsNullOrWhiteSpace(filePath))
+        {
+            return;
+        }
+
+        var existing = RecentFiles.FirstOrDefault(path => string.Equals(path, filePath, StringComparison.OrdinalIgnoreCase));
+        if (existing != null)
+        {
+            RecentFiles.Remove(existing);
+            OnPropertyChanged(nameof(HasRecentFiles));
+            OnPropertyChanged(nameof(HomeRecentFilesSubtitle));
+            OnPropertyChanged(nameof(HomeDropHint));
+            OnPropertyChanged(nameof(ShowRecentFilesEmptyState));
+            OnPropertyChanged(nameof(HomeRecentFilesSummary));
+        }
     }
 }

@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:PdfToolbox.ViewModels"
+        xmlns:models="using:PdfToolbox.Models"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="1400" d:DesignHeight="900"
@@ -48,8 +49,8 @@
                         <MenuItem Header="_Undo" InputGesture="Ctrl+Z"/>
                         <MenuItem Header="_Redo" InputGesture="Ctrl+Y"/>
                         <Separator/>
-                        <MenuItem Header="Select _All Pages" InputGesture="Ctrl+A"/>
-                        <MenuItem Header="_Deselect All" InputGesture="Ctrl+D"/>
+                        <MenuItem Header="Select _All Pages" InputGesture="Ctrl+A" Command="{Binding SelectAllPagesCommand}"/>
+                        <MenuItem Header="_Deselect All" InputGesture="Ctrl+D" Command="{Binding ClearSelectionCommand}"/>
                         <Separator/>
                         <MenuItem Header="_Preferences..."/>
                     </MenuItem>
@@ -115,47 +116,90 @@
                         <TextBlock Text="PAGES" FontSize="{StaticResource FontSizeLabel}" FontWeight="{StaticResource FontWeightSemiBold}" Foreground="{StaticResource TextSecondaryBrush}"/>
                     </Border>
                     
-                    <ScrollViewer Grid.Row="1" Padding="{StaticResource Space2}">
-                        <ItemsControl ItemsSource="{Binding Pages}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Name="PageBorder"
-                                            Padding="8" 
-                                            Margin="0,0,0,8"
-                                            Background="Transparent"
-                                            BorderBrush="{StaticResource BorderPrimaryBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="4"
-                                            Cursor="Hand">
-                                        <Border.Styles>
-                                            <Style Selector="Border:pointerover">
-                                                <Setter Property="Background" Value="{StaticResource SurfaceHoverBrush}"/>
-                                            </Style>
-                                            <Style Selector="Border[IsVisible=true]">
-                                                <Setter Property="Background" Value="#094771"/>
-                                                <Setter Property="BorderBrush" Value="#007ACC"/>
-                                                <Setter Property="BorderThickness" Value="2"/>
-                                            </Style>
-                                        </Border.Styles>
-                                        <StackPanel Spacing="4">
-                                            <TextBlock Text="{Binding PageNumber, StringFormat='Page {0}'}" 
-                                                     FontSize="12" 
-                                                     FontWeight="SemiBold"
-                                                     Foreground="{StaticResource TextPrimaryBrush}"/>
-                                            <TextBlock Text="{Binding PageSize}" 
-                                                     FontSize="11" 
-                                                     Foreground="{StaticResource TextSecondaryBrush}"/>
-                                            <Rectangle Height="120" 
-                                                     Fill="#2D2D30" 
-                                                     Stroke="{StaticResource BorderPrimaryBrush}"
-                                                     StrokeThickness="1"
-                                                     ToolTip.Tip="{Binding PageNumber, StringFormat='Page {0}'}"/>
-                                        </StackPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
+                    <Grid Grid.Row="1" IsVisible="{Binding IsWorkspaceVisible}">
+                        <ScrollViewer Padding="{StaticResource Space2}">
+                            <ItemsControl ItemsSource="{Binding Pages}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:PageInfo">
+                                        <Grid>
+                                            <Border PointerPressed="PageBorder_OnPointerPressed"
+                                                    Padding="8"
+                                                    Margin="0,0,0,8"
+                                                    BorderBrush="{StaticResource BorderPrimaryBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="4"
+                                                    Background="{StaticResource SurfaceDefaultBrush}"
+                                                    Cursor="Hand"
+                                                    IsVisible="{Binding IsSelected, Converter={x:Static BoolConverters.Not}}">
+                                                <Border.Styles>
+                                                    <Style Selector="Border:pointerover">
+                                                        <Setter Property="Background" Value="{StaticResource SurfaceHoverBrush}"/>
+                                                    </Style>
+                                                </Border.Styles>
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Text="{Binding PageNumber, StringFormat='Page {0}'}"
+                                                             FontSize="12"
+                                                             FontWeight="SemiBold"
+                                                             Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                    <TextBlock Text="{Binding PageSize}"
+                                                             FontSize="11"
+                                                             Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                    <TextBlock Text="{Binding Rotation, StringFormat='Rotation: {0}°'}"
+                                                             FontSize="11"
+                                                             Foreground="{StaticResource TextTertiaryBrush}"/>
+                                                    <Rectangle Height="120"
+                                                             Fill="#2D2D30"
+                                                             Stroke="{StaticResource BorderPrimaryBrush}"
+                                                             StrokeThickness="1"
+                                                             RadiusX="2"
+                                                             RadiusY="2"/>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <Border PointerPressed="PageBorder_OnPointerPressed"
+                                                    Padding="8"
+                                                    Margin="0,0,0,8"
+                                                    BorderBrush="{StaticResource SelectionBorderBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="4"
+                                                    Background="{StaticResource SelectionBackgroundBrush}"
+                                                    BoxShadow="{StaticResource ShadowSmall}"
+                                                    Cursor="Hand"
+                                                    IsVisible="{Binding IsSelected}">
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Text="{Binding PageNumber, StringFormat='Page {0}'}"
+                                                             FontSize="12"
+                                                             FontWeight="SemiBold"
+                                                             Foreground="{StaticResource SelectionTextBrush}"/>
+                                                    <TextBlock Text="{Binding PageSize}"
+                                                             FontSize="11"
+                                                             Foreground="{StaticResource SelectionTextBrush}"/>
+                                                    <TextBlock Text="{Binding Rotation, StringFormat='Rotation: {0}°'}"
+                                                             FontSize="11"
+                                                             Foreground="{StaticResource SelectionTextBrush}"/>
+                                                    <Border Background="#33FFFFFF" CornerRadius="2" Padding="4,2" HorizontalAlignment="Left">
+                                                        <TextBlock Text="Selected" FontSize="10" FontWeight="SemiBold" Foreground="White"/>
+                                                    </Border>
+                                                    <Rectangle Height="120"
+                                                             Fill="#2D2D30"
+                                                             Stroke="{StaticResource SelectionBorderBrush}"
+                                                             StrokeThickness="1"
+                                                             RadiusX="2"
+                                                             RadiusY="2"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                    <Grid Grid.Row="1" IsVisible="{Binding IsHomeVisible}">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16" MaxWidth="220">
+                            <TextBlock Text="No document loaded" HorizontalAlignment="Center" FontSize="{StaticResource FontSizeBodyMedium}" Foreground="{StaticResource TextPlaceholderBrush}"/>
+                            <Button Classes="Primary" Content="Open PDF" Command="{Binding OpenFileCommand}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
                 </Grid>
             </Border>
 
@@ -174,17 +218,91 @@
                         <TextBlock Text="WORKSPACE" FontSize="{StaticResource FontSizeLabel}" FontWeight="{StaticResource FontWeightSemiBold}" Foreground="{StaticResource TextSecondaryBrush}"/>
                     </Border>
                     
-                    <Grid Grid.Row="1">
-                        <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
-                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
-                                <TextBlock Text="📄" FontSize="64" HorizontalAlignment="Center" Foreground="#505050"/>
-                                <TextBlock Text="Drop PDF files here or click Open" 
-                                         FontSize="{StaticResource FontSizeBodyMedium}" 
-                                         Foreground="{StaticResource TextPlaceholderBrush}"
-                                         HorizontalAlignment="Center"/>
+                    <Grid Grid.Row="1" IsVisible="{Binding IsHomeVisible}">
+                        <Grid Margin="32" ColumnDefinitions="*,24,320">
+                            <StackPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="18" MaxWidth="520">
+                                <TextBlock Text="PDF Toolbox" FontSize="{StaticResource FontSizeDisplaySmall}" FontWeight="{StaticResource FontWeightBold}" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="A dark, workspace-oriented PDF tool for organizing, cleaning, and exporting documents." TextWrapping="Wrap" FontSize="{StaticResource FontSizeBodyMedium}" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" TextAlignment="Center"/>
+                                <Border Background="{StaticResource BackgroundSecondaryBrush}" BorderBrush="{StaticResource BorderPrimaryBrush}" BorderThickness="1" CornerRadius="8" Padding="24" MinWidth="420">
+                                    <StackPanel Spacing="16">
+                                        <TextBlock Text="Quick Actions" FontSize="{StaticResource FontSizeHeading4}" FontWeight="{StaticResource FontWeightSemiBold}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                        <WrapPanel HorizontalAlignment="Center" ItemWidth="160" ItemHeight="44">
+                                            <Button Classes="Primary" Content="Open PDF" Command="{Binding OpenFileCommand}" Margin="0,0,8,8"/>
+                                            <Button Classes="Secondary" Content="Merge PDFs" Command="{Binding MergePdfsCommand}" Margin="0,0,8,8"/>
+                                            <Button Classes="Secondary" Content="Split PDF" Command="{Binding SplitPdfCommand}" Margin="0,0,8,8"/>
+                                            <Button Classes="Secondary" Content="Compress PDF" Command="{Binding CompressPdfCommand}" Margin="0,0,8,8"/>
+                                        </WrapPanel>
+                                        <Border Background="{StaticResource BackgroundPrimaryBrush}" BorderBrush="{StaticResource BorderPrimaryBrush}" BorderThickness="1" CornerRadius="6" Padding="20">
+                                            <StackPanel Spacing="10">
+                                                <TextBlock Text="{Binding HomeDropHint}" TextWrapping="Wrap" FontSize="{StaticResource FontSizeBodyMedium}" Foreground="{StaticResource TextPlaceholderBrush}" HorizontalAlignment="Center" TextAlignment="Center"/>
+                                                <TextBlock Text="Upcoming from the roadmap: thumbnail preview, drag-and-drop, selection, merge, split, extract, compress, and export workflows." TextWrapping="Wrap" FontSize="{StaticResource FontSizeBodyTiny}" Foreground="{StaticResource TextTertiaryBrush}" TextAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
                             </StackPanel>
-                        </Viewbox>
+
+                            <Border Grid.Column="2" Background="{StaticResource BackgroundSecondaryBrush}" BorderBrush="{StaticResource BorderPrimaryBrush}" BorderThickness="1" CornerRadius="8" Padding="20">
+                                <StackPanel Spacing="12">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Recent Files" FontSize="{StaticResource FontSizeHeading4}" FontWeight="{StaticResource FontWeightSemiBold}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                        <Button Grid.Column="1" Classes="Tertiary" Content="Clear" HorizontalAlignment="Right" Click="ClearRecentFiles_OnClick"/>
+                                    </Grid>
+                                    <TextBlock Text="{Binding HomeRecentFilesSummary}" FontSize="{StaticResource FontSizeCaption}" Foreground="{StaticResource TextPlaceholderBrush}"/>
+                                    <TextBlock Text="{Binding HomeRecentFilesSubtitle}" TextWrapping="Wrap" FontSize="{StaticResource FontSizeBodyTiny}" Foreground="{StaticResource TextTertiaryBrush}"/>
+                                    <ItemsControl ItemsSource="{Binding RecentFiles}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Margin="0,0,0,8" Padding="12" Background="{StaticResource BackgroundPrimaryBrush}" BorderBrush="{StaticResource BorderPrimaryBrush}" BorderThickness="1" CornerRadius="6" PointerPressed="RecentFileBorder_OnPointerPressed" Cursor="Hand">
+                                                    <StackPanel Spacing="4">
+                                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="{StaticResource FontSizeBodyTiny}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Border Background="{StaticResource BackgroundPrimaryBrush}" BorderBrush="{StaticResource BorderPrimaryBrush}" BorderThickness="1" CornerRadius="6" Padding="12" IsVisible="{Binding ShowRecentFilesEmptyState}">
+                                        <TextBlock Text="Recent files appear here after you open documents." TextWrapping="Wrap" FontSize="{StaticResource FontSizeBodyTiny}" Foreground="{StaticResource TextPlaceholderBrush}"/>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
                     </Grid>
+
+                    <ScrollViewer Grid.Row="1" IsVisible="{Binding IsWorkspaceVisible}" Padding="24">
+                        <StackPanel Spacing="16" HorizontalAlignment="Center">
+                            <Border Background="{StaticResource BackgroundSecondaryBrush}" BorderBrush="{StaticResource BorderPrimaryBrush}" BorderThickness="1" CornerRadius="8" Padding="16" MinWidth="420" MaxWidth="700">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="{Binding WorkspaceSubtitle}" FontSize="{StaticResource FontSizeBodyMedium}" FontWeight="{StaticResource FontWeightSemiBold}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding WorkspaceHint}" TextWrapping="Wrap" FontSize="{StaticResource FontSizeBodyTiny}" Foreground="{StaticResource TextTertiaryBrush}"/>
+                                    <Border Background="{StaticResource BackgroundPrimaryBrush}" BorderBrush="{StaticResource BorderPrimaryBrush}" BorderThickness="1" CornerRadius="999" Padding="10,4" HorizontalAlignment="Left">
+                                        <TextBlock Text="{Binding WorkspaceDocumentStatus}" FontSize="{StaticResource FontSizeCaption}" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </Border>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button Classes="Secondary" Content="Select All Pages" Command="{Binding SelectAllPagesCommand}"/>
+                                        <Button Classes="Secondary" Content="Clear Selection" Command="{Binding ClearSelectionCommand}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="White" CornerRadius="4" Padding="32" MinWidth="420" MaxWidth="700">
+                                <StackPanel Spacing="12">
+                                    <TextBlock Text="{Binding CurrentDocument.FileName}" FontSize="20" FontWeight="Bold" Foreground="#1E1E1E"/>
+                                    <TextBlock Text="{Binding CurrentDocument.Title}" FontSize="14" Foreground="#444444"/>
+                                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,8,0,0">
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Pages:" Foreground="#444444" Margin="0,0,12,0"/>
+                                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding CurrentDocument.PageCount}" Foreground="#1E1E1E"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Size:" Foreground="#444444" Margin="0,0,12,0"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CurrentDocument.FileSizeFormatted}" Foreground="#1E1E1E"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Author:" Foreground="#444444" Margin="0,0,12,0"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CurrentDocument.Author}" Foreground="#1E1E1E"/>
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Modified:" Foreground="#444444" Margin="0,0,12,0"/>
+                                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding CurrentDocument.ModifiedDate}" Foreground="#1E1E1E"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="Document preview rendering is the next step." Foreground="{StaticResource TextPlaceholderBrush}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </ScrollViewer>
                 </Grid>
             </Border>
 
@@ -207,23 +325,25 @@
                         <StackPanel Spacing="16">
                             <StackPanel Spacing="8">
                                 <TextBlock Text="Document Info" FontSize="{StaticResource FontSizeBodySmall}" FontWeight="{StaticResource FontWeightSemiBold}" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <TextBlock Text="No document selected" FontSize="{StaticResource FontSizeBodyTiny}" Foreground="{StaticResource TextPlaceholderBrush}"/>
+                                <TextBlock Text="{Binding CurrentDocument.FileName}" FontSize="{StaticResource FontSizeBodyTiny}" Foreground="{StaticResource TextPrimaryBrush}" IsVisible="{Binding IsDocumentLoaded}"/>
+                                <TextBlock Text="No document selected" FontSize="{StaticResource FontSizeBodyTiny}" Foreground="{StaticResource TextPlaceholderBrush}" IsVisible="{Binding IsHomeVisible}"/>
+                                <TextBlock Text="{Binding CurrentDocument.FileSizeFormatted}" FontSize="{StaticResource FontSizeBodyTiny}" Foreground="{StaticResource TextSecondaryBrush}" IsVisible="{Binding IsDocumentLoaded}"/>
                             </StackPanel>
                             
                             <Rectangle Height="1" Fill="{StaticResource BorderPrimaryBrush}"/>
                             
                             <StackPanel Spacing="8">
                                 <TextBlock Text="Page Operations" FontSize="{StaticResource FontSizeBodySmall}" FontWeight="{StaticResource FontWeightSemiBold}" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <Button Classes="Secondary" Content="Rotate 90°" HorizontalAlignment="Stretch" IsEnabled="False"/>
-                                <Button Classes="Destructive" Content="Delete Page" HorizontalAlignment="Stretch" IsEnabled="False"/>
-                                <Button Classes="Secondary" Content="Extract Page" HorizontalAlignment="Stretch" IsEnabled="False"/>
+                                <Button Classes="Secondary" Content="Rotate 90°" HorizontalAlignment="Stretch" Command="{Binding RotatePageCommand}"/>
+                                <Button Classes="Destructive" Content="Delete Page" HorizontalAlignment="Stretch" Command="{Binding DeletePageCommand}"/>
+                                <Button Classes="Secondary" Content="Extract Page" HorizontalAlignment="Stretch" Command="{Binding ExtractPageCommand}"/>
                             </StackPanel>
                             
                             <Rectangle Height="1" Fill="{StaticResource BorderPrimaryBrush}"/>
                             
                             <StackPanel Spacing="8">
                                 <TextBlock Text="Tools" FontSize="{StaticResource FontSizeBodySmall}" FontWeight="{StaticResource FontWeightSemiBold}" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <Button Classes="Secondary" Content="Compress PDF" HorizontalAlignment="Stretch" IsEnabled="False"/>
+                                <Button Classes="Secondary" Content="Compress PDF" HorizontalAlignment="Stretch" Command="{Binding CompressPdfCommand}"/>
                                 <Button Classes="Secondary" Content="Add Watermark" HorizontalAlignment="Stretch" IsEnabled="False"/>
                                 <Button Classes="Secondary" Content="Password Protect" HorizontalAlignment="Stretch" IsEnabled="False"/>
                             </StackPanel>
