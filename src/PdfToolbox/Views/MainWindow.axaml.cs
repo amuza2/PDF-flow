@@ -83,19 +83,30 @@ public partial class MainWindow : Window
             return;
 
         var point = e.GetCurrentPoint(border);
-        if (!point.Properties.IsLeftButtonPressed) return;
-
-        if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+        
+        // Select page on both left-click and right-click
+        if (point.Properties.IsLeftButtonPressed)
         {
-            viewModel.SelectPageRange(page);
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+            {
+                viewModel.SelectPageRange(page);
+            }
+            else if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            {
+                viewModel.TogglePageSelection(page);
+            }
+            else
+            {
+                viewModel.SelectPage(page);
+            }
         }
-        else if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        else if (point.Properties.IsRightButtonPressed)
         {
-            viewModel.TogglePageSelection(page);
-        }
-        else
-        {
-            viewModel.SelectPage(page);
+            // Right-click: select the page if not already selected
+            if (!page.IsSelected)
+            {
+                viewModel.SelectPage(page);
+            }
         }
     }
 
