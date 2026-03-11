@@ -385,6 +385,10 @@
 
                                 <!-- Page thumbnail grid -->
                                 <ItemsControl ItemsSource="{Binding Pages}">
+                                    <ItemsControl.RenderTransform>
+                                        <ScaleTransform ScaleX="{Binding ZoomLevel, Converter={x:Static local:ZoomPercentToScaleConverter.Instance}}" 
+                                                        ScaleY="{Binding ZoomLevel, Converter={x:Static local:ZoomPercentToScaleConverter.Instance}}"/>
+                                    </ItemsControl.RenderTransform>
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
                                             <WrapPanel Orientation="Horizontal"/>
