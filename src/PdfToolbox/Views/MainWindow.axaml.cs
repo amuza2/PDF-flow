@@ -28,18 +28,106 @@ public partial class MainWindow : Window
     {
         if (DataContext is not MainWindowViewModel viewModel) return;
 
+        // Ctrl+Shift+Alt combinations
+        if (e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift | KeyModifiers.Alt))
+        {
+            switch (e.Key)
+            {
+                case Key.S: // Export
+                    if (viewModel.ExportFileCommand.CanExecute(null))
+                        viewModel.ExportFileCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+            }
+            return;
+        }
+
+        // Ctrl+Shift combinations
+        if (e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift))
+        {
+            switch (e.Key)
+            {
+                case Key.M: // Split PDF
+                    if (viewModel.SplitPdfCommand.CanExecute(null))
+                        viewModel.SplitPdfCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+            }
+            return;
+        }
+
+        // Ctrl only combinations
         if (e.KeyModifiers == KeyModifiers.Control)
         {
             switch (e.Key)
             {
-                case Key.Z:
+                case Key.O: // Open
+                    if (viewModel.OpenFileCommand.CanExecute(null))
+                        viewModel.OpenFileCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.S: // Save
+                    if (viewModel.SaveFileCommand.CanExecute(null))
+                        viewModel.SaveFileCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.W: // Close Document
+                    if (viewModel.CloseDocumentCommand.CanExecute(null))
+                        viewModel.CloseDocumentCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.Q: // Exit
+                    if (viewModel.ExitApplicationCommand.CanExecute(null))
+                        viewModel.ExitApplicationCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.A: // Select All
+                    if (viewModel.SelectAllPagesCommand.CanExecute(null))
+                        viewModel.SelectAllPagesCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.D: // Deselect All
+                    if (viewModel.ClearSelectionCommand.CanExecute(null))
+                        viewModel.ClearSelectionCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.M: // Merge PDFs
+                    if (viewModel.MergePdfsCommand.CanExecute(null))
+                        viewModel.MergePdfsCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.K: // Compress
+                    if (viewModel.CompressPdfCommand.CanExecute(null))
+                        viewModel.CompressPdfCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.R: // Rotate CW
+                    if (viewModel.RotatePageCwCommand.CanExecute(null))
+                        viewModel.RotatePageCwCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.Z: // Undo
                     if (viewModel.UndoCommand.CanExecute(null))
                         viewModel.UndoCommand.Execute(null);
                     e.Handled = true;
                     break;
-                case Key.Y:
+                case Key.Y: // Redo
                     if (viewModel.RedoCommand.CanExecute(null))
                         viewModel.RedoCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+            }
+            return;
+        }
+
+        // No modifier keys
+        if (e.KeyModifiers == KeyModifiers.None)
+        {
+            switch (e.Key)
+            {
+                case Key.Delete: // Delete Pages
+                    if (viewModel.DeletePageCommand.CanExecute(null))
+                        viewModel.DeletePageCommand.Execute(null);
                     e.Handled = true;
                     break;
             }
