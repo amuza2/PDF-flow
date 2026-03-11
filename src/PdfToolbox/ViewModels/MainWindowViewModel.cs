@@ -311,26 +311,38 @@ public partial class MainWindowViewModel : ViewModelBase
             bool success;
             if (visibleLayers.Count > 0)
             {
-                success = await _pdfService.ApplyLayersAsync(CurrentDocument.FilePath, savePath, visibleLayers);
+                success = await _pdfService.ApplyLayersAsync(CurrentDocument.WorkingFilePath, savePath, visibleLayers);
             }
             else
             {
-                success = await _pdfService.SaveDocumentAsync(CurrentDocument.FilePath, savePath);
+                success = await _pdfService.SaveDocumentAsync(CurrentDocument.WorkingFilePath, savePath);
             }
 
             if (!success) { StatusMessage = "Error: Could not save document"; return; }
 
+            // Update both FilePath (original) and WorkingFilePath (temp copy)
             CurrentDocument.FilePath = savePath;
             CurrentDocument.FileName = Path.GetFileName(savePath);
             CurrentDocument.ModifiedDate = DateTime.Now;
             CurrentDocument.IsModified = false;
-            _layerService.Clear();
-            AddRecentFile(savePath);
-            NotifyDocumentPropertiesChanged();
+
+            // Create new working copy from saved file
+            var oldWorkingFile = CurrentDocument.WorkingFilePath;
+            var tempFileName = $"pdftoolbox_{Guid.NewGuid():N}.pdf";
+            var newWorkingPath = Path.Combine(Path.GetTempPath(), tempFileName);
+            File.Copy(savePath, newWorkingPath, overwrite: true);
+            CurrentDocument.WorkingFilePath = newWorkingPath;
+
+            // Clean up old working file
+            try { if (File.Exists(oldWorkingFile)) File.Delete(oldWorkingFile); } catch { }
+
+            OnPropertyChanged(nameof(IsDocumentModified));
+            OnPropertyChanged(nameof(WorkspaceDocumentStatus));
             RefreshCommandStates();
-            StatusMessage = $"Saved as: {CurrentDocument.FileName}";
+            AddRecentFile(savePath);
+            StatusMessage = $"Saved: {CurrentDocument.FileName}";
         }
-        catch (Exception ex) { StatusMessage = $"Error saving as: {ex.Message}"; }
+        catch (Exception ex) { StatusMessage = $"Error: {ex.Message}"; }
     }
 
     private bool CanSaveAsFile() => IsDocumentLoaded;
@@ -345,6 +357,17 @@ public partial class MainWindowViewModel : ViewModelBase
                 "Close Without Saving");
             var confirmed = await dialog.ShowDialog<bool?>(_ownerWindow);
             if (confirmed != true) return;
+        }
+
+        // Clean up temporary working file
+        if (CurrentDocument != null && !string.IsNullOrEmpty(CurrentDocument.WorkingFilePath))
+        {
+            try
+            {
+                if (File.Exists(CurrentDocument.WorkingFilePath))
+                    File.Delete(CurrentDocument.WorkingFilePath);
+            }
+            catch { /* Ignore cleanup errors */ }
         }
 
         CurrentDocument = null;
@@ -686,7 +709,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
             foreach (var page in selectedPages)
             {
-                await _pdfService.RotatePageAsync(CurrentDocument.FilePath, page.PageNumber, degrees);
+                await _pdfService.RotatePageAsync(CurrentDocument.WorkingFilePath, page.PageNumber, degrees);
                 page.Rotation = ((page.Rotation + degrees) % 360 + 360) % 360;
             }
 
@@ -733,7 +756,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
             foreach (var page in selectedPages)
             {
-                await _pdfService.DeletePageAsync(CurrentDocument.FilePath, page.PageNumber);
+                await _pdfService.DeletePageAsync(CurrentDocument.WorkingFilePath, page.PageNumber);
                 Pages.Remove(page);
             }
 
@@ -800,7 +823,7 @@ public partial class MainWindowViewModel : ViewModelBase
         if (CurrentDocument == null) return;
 
         var newOrder = Pages.Select(p => p.OriginalPageNumber).ToList();
-        var success = await _pdfService.ReorderPagesAsync(CurrentDocument.FilePath, newOrder);
+        var success = await _pdfService.ReorderPagesAsync(CurrentDocument.WorkingFilePath, newOrder);
         if (success)
         {
             for (int i = 0; i < Pages.Count; i++)
@@ -808,7 +831,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 Pages[i].OriginalPageNumber = i + 1;
                 Pages[i].PageNumber = i + 1;
             }
-            StatusMessage = "Page order saved";
+            StatusMessage = "Pages reordered";
         }
     }
 
@@ -1014,9 +1037,35 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private async Task LoadDocumentAsync(DocumentInfo document, string filePath)
     {
+        // Clean up previous working file if exists
+        if (CurrentDocument != null && !string.IsNullOrEmpty(CurrentDocument.WorkingFilePath))
+        {
+            try
+            {
+                if (File.Exists(CurrentDocument.WorkingFilePath))
+                    File.Delete(CurrentDocument.WorkingFilePath);
+            }
+            catch { /* Ignore cleanup errors */ }
+        }
+
+        // Create a temporary working copy to avoid modifying the original file
+        var tempFileName = $"pdftoolbox_{Guid.NewGuid():N}.pdf";
+        var tempFilePath = Path.Combine(Path.GetTempPath(), tempFileName);
+        
+        try
+        {
+            File.Copy(filePath, tempFilePath, overwrite: true);
+            document.WorkingFilePath = tempFilePath;
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Error creating working copy: {ex.Message}";
+            return;
+        }
+
         CurrentDocument = document;
 
-        var pages = await _pdfService.GetPagesAsync(filePath);
+        var pages = await _pdfService.GetPagesAsync(tempFilePath);
         
         // Clear Pages collection BEFORE clearing layers to prevent RefreshThumbnailsWithLayersAsync
         // from trying to render thumbnails with mismatched document/pages
@@ -1058,7 +1107,7 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             for (int i = 0; i < Pages.Count; i++)
             {
-                var thumbBytes = await _pdfService.RenderPageThumbnailAsync(CurrentDocument.FilePath, i + 1, 200, 280);
+                var thumbBytes = await _pdfService.RenderPageThumbnailAsync(CurrentDocument.WorkingFilePath, i + 1, 200, 280);
                 if (thumbBytes != null)
                 {
                     Pages[i].ThumbnailData = thumbBytes;
@@ -1084,7 +1133,7 @@ public partial class MainWindowViewModel : ViewModelBase
             {
                 var page = Pages.FirstOrDefault(p => p.PageNumber == pn);
                 if (page == null) continue;
-                var thumbBytes = await _pdfService.RenderPageThumbnailAsync(CurrentDocument.FilePath, pn, 200, 280);
+                var thumbBytes = await _pdfService.RenderPageThumbnailAsync(CurrentDocument.WorkingFilePath, pn, 200, 280);
                 if (thumbBytes != null)
                     page.ThumbnailData = thumbBytes;
             }

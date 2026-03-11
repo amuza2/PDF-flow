@@ -6,6 +6,7 @@ public class DocumentInfo
 {
     public string FileName { get; set; } = string.Empty;
     public string FilePath { get; set; } = string.Empty;
+    public string WorkingFilePath { get; set; } = string.Empty; // Temporary working copy
     public int PageCount { get; set; }
     public long FileSize { get; set; }
     public DateTime CreatedDate { get; set; }
