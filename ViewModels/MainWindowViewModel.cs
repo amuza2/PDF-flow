@@ -104,6 +104,8 @@ public partial class MainWindowViewModel : ViewModelBase
     public ICommand ClearSelectionCommand { get; }
     public ICommand MovePageUpCommand { get; }
     public ICommand MovePageDownCommand { get; }
+    public ICommand ZoomInCommand { get; }
+    public ICommand ZoomOutCommand { get; }
 
     // Keep old name for backward compatibility in XAML bindings
     public ICommand RotatePageCommand => RotatePageCwCommand;
@@ -135,6 +137,8 @@ public partial class MainWindowViewModel : ViewModelBase
         ClearSelectionCommand = new RelayCommand(ClearSelection, CanClearSelection);
         MovePageUpCommand = new RelayCommand(MovePageUp, CanMovePageUp);
         MovePageDownCommand = new RelayCommand(MovePageDown, CanMovePageDown);
+        ZoomInCommand = new RelayCommand(ZoomIn);
+        ZoomOutCommand = new RelayCommand(ZoomOut);
     }
 
     public void SetStorageProvider(IStorageProvider storageProvider)
@@ -146,6 +150,18 @@ public partial class MainWindowViewModel : ViewModelBase
     public void SetOwnerWindow(Window window)
     {
         _ownerWindow = window;
+    }
+
+    // ── Zoom ─────────────────────────────────────────────────
+
+    private void ZoomIn()
+    {
+        if (ZoomLevel < 400) ZoomLevel = Math.Min(ZoomLevel + 25, 400);
+    }
+
+    private void ZoomOut()
+    {
+        if (ZoomLevel > 25) ZoomLevel = Math.Max(ZoomLevel - 25, 25);
     }
 
     // ── File Operations ──────────────────────────────────────
