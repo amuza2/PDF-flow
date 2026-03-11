@@ -463,13 +463,40 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (_ownerWindow == null || CurrentDocument == null) return;
 
-        var selectedPages = Pages.Where(p => p.IsSelected).Select(p => p.OriginalPageNumber).ToList();
-        var vm = new ExportViewModel(_pdfService, CurrentDocument.FilePath, CurrentDocument.PageCount, selectedPages);
-        var dialog = new ExportDialog(vm);
-        var result = await dialog.ShowDialog<string?>(_ownerWindow);
+        string exportSourcePath = CurrentDocument.FilePath;
+        string? tempLayeredPath = null;
 
-        if (!string.IsNullOrEmpty(result))
-            StatusMessage = "Export completed successfully";
+        try
+        {
+            // Apply visible layers to a temp file for export
+            var visibleLayers = _layerService.Layers.Where(l => l.IsVisible).ToList();
+            if (visibleLayers.Count > 0)
+            {
+                tempLayeredPath = Path.Combine(Path.GetTempPath(), $"pdftoolbox_export_{Guid.NewGuid():N}.pdf");
+                var layerSuccess = await _pdfService.ApplyLayersAsync(CurrentDocument.FilePath, tempLayeredPath, visibleLayers);
+                if (layerSuccess)
+                {
+                    exportSourcePath = tempLayeredPath;
+                    StatusMessage = "Layers applied for export...";
+                }
+            }
+
+            var selectedPages = Pages.Where(p => p.IsSelected).Select(p => p.OriginalPageNumber).ToList();
+            var vm = new ExportViewModel(_pdfService, exportSourcePath, CurrentDocument.PageCount, selectedPages);
+            var dialog = new ExportDialog(vm);
+            var result = await dialog.ShowDialog<string?>(_ownerWindow);
+
+            if (!string.IsNullOrEmpty(result))
+                StatusMessage = "Export completed successfully";
+        }
+        finally
+        {
+            // Cleanup temp file
+            if (tempLayeredPath != null && File.Exists(tempLayeredPath))
+            {
+                try { File.Delete(tempLayeredPath); } catch { }
+            }
+        }
     }
 
     private bool CanExportFile() => IsDocumentLoaded;
