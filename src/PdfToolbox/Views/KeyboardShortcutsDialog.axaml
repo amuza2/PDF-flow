@@ -15,12 +15,26 @@
                 <!-- File -->
                 <StackPanel Spacing="4">
                     <TextBlock Text="FILE" FontSize="11" FontWeight="SemiBold" Foreground="#808080" Margin="0,0,0,4"/>
-                    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Open PDF" FontSize="12" Foreground="#B0B0B0"/><TextBlock Text="Ctrl+O" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas"/></Grid>
-                    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Save" FontSize="12" Foreground="#B0B0B0"/><TextBlock Text="Ctrl+S" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas"/></Grid>
-                    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Save As" FontSize="12" Foreground="#B0B0B0"/><TextBlock Text="Ctrl+Shift+S" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas"/></Grid>
-                    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Export" FontSize="12" Foreground="#B0B0B0"/><TextBlock Text="Ctrl+E" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas"/></Grid>
-                    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Close Document" FontSize="12" Foreground="#B0B0B0"/><TextBlock Text="Ctrl+W" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas"/></Grid>
-                    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Exit" FontSize="12" Foreground="#B0B0B0"/><TextBlock Text="Ctrl+Q" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas"/></Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="Open PDF" FontSize="12" Foreground="#B0B0B0"/>
+                        <TextBlock Grid.Column="1" Text="Ctrl+O" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas" Margin="16,0,0,0"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="Save (New File)" FontSize="12" Foreground="#B0B0B0"/>
+                        <TextBlock Grid.Column="1" Text="Ctrl+S" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas" Margin="16,0,0,0"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="Export" FontSize="12" Foreground="#B0B0B0"/>
+                        <TextBlock Grid.Column="1" Text="Ctrl+Shift+Alt+S" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas" Margin="16,0,0,0"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="Close Document" FontSize="12" Foreground="#B0B0B0"/>
+                        <TextBlock Grid.Column="1" Text="Ctrl+W" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas" Margin="16,0,0,0"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="Exit" FontSize="12" Foreground="#B0B0B0"/>
+                        <TextBlock Grid.Column="1" Text="Ctrl+Q" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas" Margin="16,0,0,0"/>
+                    </Grid>
                 </StackPanel>
 
                 <Rectangle Height="1" Fill="#3F3F46"/>
@@ -28,8 +42,14 @@
                 <!-- Edit -->
                 <StackPanel Spacing="4">
                     <TextBlock Text="EDIT" FontSize="11" FontWeight="SemiBold" Foreground="#808080" Margin="0,0,0,4"/>
-                    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Select All Pages" FontSize="12" Foreground="#B0B0B0"/><TextBlock Text="Ctrl+A" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas"/></Grid>
-                    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Deselect All" FontSize="12" Foreground="#B0B0B0"/><TextBlock Text="Ctrl+D" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas"/></Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="Select All Pages" FontSize="12" Foreground="#B0B0B0"/>
+                        <TextBlock Grid.Column="1" Text="Ctrl+A" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas" Margin="16,0,0,0"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="Deselect All" FontSize="12" Foreground="#B0B0B0"/>
+                        <TextBlock Grid.Column="1" Text="Ctrl+D" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas" Margin="16,0,0,0"/>
+                    </Grid>
                 </StackPanel>
 
                 <Rectangle Height="1" Fill="#3F3F46"/>
@@ -37,11 +57,26 @@
                 <!-- Tools -->
                 <StackPanel Spacing="4">
                     <TextBlock Text="TOOLS" FontSize="11" FontWeight="SemiBold" Foreground="#808080" Margin="0,0,0,4"/>
-                    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Merge PDFs" FontSize="12" Foreground="#B0B0B0"/><TextBlock Text="Ctrl+M" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas"/></Grid>
-                    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Split PDF" FontSize="12" Foreground="#B0B0B0"/><TextBlock Text="Ctrl+Shift+M" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas"/></Grid>
-                    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Compress" FontSize="12" Foreground="#B0B0B0"/><TextBlock Text="Ctrl+K" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas"/></Grid>
-                    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Rotate 90° CW" FontSize="12" Foreground="#B0B0B0"/><TextBlock Text="Ctrl+R" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas"/></Grid>
-                    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Delete Pages" FontSize="12" Foreground="#B0B0B0"/><TextBlock Text="Delete" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas"/></Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="Merge PDFs" FontSize="12" Foreground="#B0B0B0"/>
+                        <TextBlock Grid.Column="1" Text="Ctrl+M" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas" Margin="16,0,0,0"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="Split PDF" FontSize="12" Foreground="#B0B0B0"/>
+                        <TextBlock Grid.Column="1" Text="Ctrl+Shift+M" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas" Margin="16,0,0,0"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="Compress" FontSize="12" Foreground="#B0B0B0"/>
+                        <TextBlock Grid.Column="1" Text="Ctrl+K" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas" Margin="16,0,0,0"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="Rotate 90° CW" FontSize="12" Foreground="#B0B0B0"/>
+                        <TextBlock Grid.Column="1" Text="Ctrl+R" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas" Margin="16,0,0,0"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="Delete Pages" FontSize="12" Foreground="#B0B0B0"/>
+                        <TextBlock Grid.Column="1" Text="Delete" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas" Margin="16,0,0,0"/>
+                    </Grid>
                 </StackPanel>
 
                 <Rectangle Height="1" Fill="#3F3F46"/>
@@ -49,10 +84,22 @@
                 <!-- Selection -->
                 <StackPanel Spacing="4">
                     <TextBlock Text="SELECTION" FontSize="11" FontWeight="SemiBold" Foreground="#808080" Margin="0,0,0,4"/>
-                    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Select page" FontSize="12" Foreground="#B0B0B0"/><TextBlock Text="Click" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas"/></Grid>
-                    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Toggle selection" FontSize="12" Foreground="#B0B0B0"/><TextBlock Text="Ctrl+Click" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas"/></Grid>
-                    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Range select" FontSize="12" Foreground="#B0B0B0"/><TextBlock Text="Shift+Click" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas"/></Grid>
-                    <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Reorder page" FontSize="12" Foreground="#B0B0B0"/><TextBlock Text="Drag" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas"/></Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="Select page" FontSize="12" Foreground="#B0B0B0"/>
+                        <TextBlock Grid.Column="1" Text="Click" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas" Margin="16,0,0,0"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="Toggle selection" FontSize="12" Foreground="#B0B0B0"/>
+                        <TextBlock Grid.Column="1" Text="Ctrl+Click" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas" Margin="16,0,0,0"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="Range select" FontSize="12" Foreground="#B0B0B0"/>
+                        <TextBlock Grid.Column="1" Text="Shift+Click" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas" Margin="16,0,0,0"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="Reorder page" FontSize="12" Foreground="#B0B0B0"/>
+                        <TextBlock Grid.Column="1" Text="Drag" FontSize="12" Foreground="#E0E0E0" FontFamily="Consolas" Margin="16,0,0,0"/>
+                    </Grid>
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>

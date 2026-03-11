@@ -40,8 +40,8 @@
                         <MenuItem Header="Open _Multiple..." Command="{Binding OpenMultipleFilesCommand}"/>
                         <Separator/>
                         <MenuItem Header="_Save (New File)..." Command="{Binding SaveFileCommand}" InputGesture="Ctrl+S"/>
-                        <MenuItem Header="Save _As..." Command="{Binding SaveAsFileCommand}" InputGesture="Ctrl+Shift+S"/>
-                        <MenuItem Header="_Export..." Command="{Binding ExportFileCommand}" InputGesture="Ctrl+E"/>
+                        <MenuItem Header="Save _As..." Command="{Binding SaveAsFileCommand}"/>
+                        <MenuItem Header="_Export..." Command="{Binding ExportFileCommand}" InputGesture="Ctrl+Shift+Alt+S"/>
                         <Separator/>
                         <MenuItem Header="_Close Document" Command="{Binding CloseDocumentCommand}" InputGesture="Ctrl+W"/>
                         <MenuItem Header="E_xit" Command="{Binding ExitApplicationCommand}" InputGesture="Ctrl+Q"/>
