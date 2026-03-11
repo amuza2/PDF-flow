@@ -393,13 +393,22 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="models:PageInfo">
                                             <Grid Width="196" Margin="4">
+                                                <!-- Drop indicator (shown before this page during drag) -->
+                                                <Border Width="4" Background="#0078D4" CornerRadius="2" 
+                                                        HorizontalAlignment="Left" Margin="-8,0,0,0"
+                                                        IsVisible="{Binding ShowDropIndicatorBefore}"/>
+                                                
                                                 <!-- Unselected card -->
                                                 <Border Padding="8" CornerRadius="6"
                                                         Background="{StaticResource BackgroundTertiaryBrush}"
                                                         BorderBrush="{StaticResource BorderPrimaryBrush}"
                                                         BorderThickness="1" Cursor="Hand"
                                                         PointerPressed="PageBorder_OnPointerPressed"
+                                                        PointerMoved="PageBorder_OnPointerMoved"
                                                         DoubleTapped="PageBorder_OnDoubleTapped"
+                                                        DragDrop.AllowDrop="True"
+                                                        DragDrop.Drop="PageBorder_OnDrop"
+                                                        DragDrop.DragOver="PageBorder_OnDragOver"
                                                         IsVisible="{Binding !IsSelected}">
                                                     <Border.ContextMenu>
                                                         <ContextMenu>
@@ -444,7 +453,11 @@
                                                         BorderThickness="2" Cursor="Hand"
                                                         BoxShadow="{StaticResource ShadowSmall}"
                                                         PointerPressed="PageBorder_OnPointerPressed"
+                                                        PointerMoved="PageBorder_OnPointerMoved"
                                                         DoubleTapped="PageBorder_OnDoubleTapped"
+                                                        DragDrop.AllowDrop="True"
+                                                        DragDrop.Drop="PageBorder_OnDrop"
+                                                        DragDrop.DragOver="PageBorder_OnDragOver"
                                                         IsVisible="{Binding IsSelected}">
                                                     <Border.ContextMenu>
                                                         <ContextMenu>
