@@ -36,4 +36,12 @@ public partial class PageNumbersDialog : Window
     private void TopCenter_Checked(object? sender, RoutedEventArgs e) => _viewModel.Position = PageNumberPosition.TopCenter;
     private void TopLeft_Checked(object? sender, RoutedEventArgs e) => _viewModel.Position = PageNumberPosition.TopLeft;
     private void TopRight_Checked(object? sender, RoutedEventArgs e) => _viewModel.Position = PageNumberPosition.TopRight;
+
+    private void Color_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (sender is ComboBox combo && combo.SelectedItem is ComboBoxItem item && item.Tag is string color)
+        {
+            _viewModel.Color = color;
+        }
+    }
 }

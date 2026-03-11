@@ -6,6 +6,8 @@ using System.Linq;
 using Avalonia.Markup.Xaml;
 using PdfToolbox.ViewModels;
 using PdfToolbox.Views;
+using PdfToolbox.Services;
+using PdfSharp.Fonts;
 
 namespace PdfToolbox;
 
@@ -14,6 +16,12 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+        
+        // Register custom font resolver for PdfSharp
+        if (GlobalFontSettings.FontResolver == null)
+        {
+            GlobalFontSettings.FontResolver = new SimpleFontResolver();
+        }
     }
 
     public override void OnFrameworkInitializationCompleted()

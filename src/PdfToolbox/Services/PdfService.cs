@@ -106,7 +106,14 @@ public class PdfService : IPdfService
                     fixed (byte* ptr = rawBytes)
                     {
                         bitmap.InstallPixels(bitmap.Info, (IntPtr)ptr, bitmap.Info.RowBytes);
-                        using var image = SKImage.FromBitmap(bitmap);
+                        using var flattened = new SKBitmap(pageWidth, pageHeight, SKColorType.Bgra8888, SKAlphaType.Opaque);
+                        using (var canvas = new SKCanvas(flattened))
+                        {
+                            canvas.Clear(SKColors.White);
+                            canvas.DrawBitmap(bitmap, 0, 0);
+                        }
+
+                        using var image = SKImage.FromBitmap(flattened);
                         using var data = image.Encode(SKEncodedImageFormat.Png, 80);
                         return data.ToArray();
                     }
@@ -586,45 +593,68 @@ public class PdfService : IPdfService
         }
     }
 
-    public async Task<bool> AddWatermarkAsync(string filePath, string outputPath, WatermarkOptions options)
+    public async Task<bool> AddWatermarkAsync(string filePath, string outputPath, WatermarkOptions options, IList<int>? pageNumbers = null)
     {
         try
         {
             return await Task.Run(() =>
             {
-                using var source = PdfReader.Open(filePath, PdfDocumentOpenMode.Import);
-                var output = new PdfDocument();
+                var processingPath = GetTempPath(filePath);
+                File.Copy(filePath, processingPath, true);
 
-                foreach (var sourcePage in source.Pages)
-                    output.AddPage(sourcePage);
-
-                foreach (var page in output.Pages)
+                try
                 {
-                    var gfx = PdfSharp.Drawing.XGraphics.FromPdfPage(page, PdfSharp.Drawing.XGraphicsPdfPageOptions.Append);
-                    var font = new PdfSharp.Drawing.XFont("Helvetica", options.FontSize, PdfSharp.Drawing.XFontStyleEx.Regular, PdfSharp.Drawing.XPdfFontOptions.UnicodeDefault);
+                    using var document = PdfReader.Open(processingPath, PdfDocumentOpenMode.Modify);
 
-                    var r = Convert.ToInt32(options.Color.Substring(1, 2), 16);
-                    var g = Convert.ToInt32(options.Color.Substring(3, 2), 16);
-                    var b = Convert.ToInt32(options.Color.Substring(5, 2), 16);
-                    var color = PdfSharp.Drawing.XColor.FromArgb((int)(options.Opacity * 255), r, g, b);
-                    var brush = new PdfSharp.Drawing.XSolidBrush(color);
+                    var pagesToWatermark = pageNumbers?.Count > 0
+                        ? pageNumbers.Distinct().Where(p => p >= 1 && p <= document.PageCount).ToHashSet()
+                        : null;
 
-                    var state = gfx.Save();
-                    var cx = page.Width.Point / 2;
-                    var cy = page.Height.Point / 2;
-                    gfx.TranslateTransform(cx, cy);
-                    gfx.RotateTransform(options.Rotation);
+                    for (int i = 0; i < document.PageCount; i++)
+                    {
+                        if (pagesToWatermark != null && !pagesToWatermark.Contains(i + 1))
+                        {
+                            continue;
+                        }
 
-                    var size = gfx.MeasureString(options.Text, font);
-                    gfx.DrawString(options.Text, font, brush,
-                        new PdfSharp.Drawing.XPoint(-size.Width / 2, size.Height / 4));
+                        var page = document.Pages[i];
+                        var gfx = PdfSharp.Drawing.XGraphics.FromPdfPage(page, PdfSharp.Drawing.XGraphicsPdfPageOptions.Prepend);
+                        var fontOptions = new PdfSharp.Drawing.XPdfFontOptions(PdfSharp.Pdf.PdfFontEncoding.Unicode);
+                        var font = new PdfSharp.Drawing.XFont("Helvetica", options.FontSize, PdfSharp.Drawing.XFontStyleEx.Regular, fontOptions);
 
-                    gfx.Restore(state);
-                    gfx.Dispose();
+                        var r = Convert.ToInt32(options.Color.Substring(1, 2), 16);
+                        var g = Convert.ToInt32(options.Color.Substring(3, 2), 16);
+                        var b = Convert.ToInt32(options.Color.Substring(5, 2), 16);
+                        var opacity = Math.Clamp(options.Opacity, 0.0, 1.0);
+                        var blendedR = (int)Math.Round((r * opacity) + (255 * (1.0 - opacity)));
+                        var blendedG = (int)Math.Round((g * opacity) + (255 * (1.0 - opacity)));
+                        var blendedB = (int)Math.Round((b * opacity) + (255 * (1.0 - opacity)));
+                        var color = PdfSharp.Drawing.XColor.FromArgb(255, blendedR, blendedG, blendedB);
+                        var brush = new PdfSharp.Drawing.XSolidBrush(color);
+
+                        var state = gfx.Save();
+                        var cx = page.Width.Point / 2;
+                        var cy = page.Height.Point / 2;
+                        gfx.TranslateTransform(cx, cy);
+                        gfx.RotateTransform(options.Rotation);
+
+                        var size = gfx.MeasureString(options.Text, font);
+                        gfx.DrawString(options.Text, font, brush,
+                            new PdfSharp.Drawing.XPoint(-size.Width / 2, size.Height / 4));
+
+                        gfx.Restore(state);
+                        gfx.Dispose();
+                    }
+
+                    document.Save(outputPath);
+                    CleanupTempFile(processingPath);
+                    return true;
                 }
-
-                output.Save(outputPath);
-                return true;
+                catch
+                {
+                    CleanupTempFile(processingPath);
+                    throw;
+                }
             });
         }
         catch (Exception ex)

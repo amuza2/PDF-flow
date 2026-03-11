@@ -44,8 +44,15 @@
                 <TextBlock Text="Use {n} for page number, {total} for total pages. Example: Page {n} of {total}" FontSize="10" Foreground="#808080" TextWrapping="Wrap"/>
             </StackPanel>
             <StackPanel Spacing="4">
-                <TextBlock Text="Color (hex)" FontSize="12" Foreground="#B0B0B0"/>
-                <TextBox Text="{Binding Color}" Watermark="#000000"/>
+                <TextBlock Text="Color" FontSize="12" Foreground="#B0B0B0"/>
+                <ComboBox SelectedIndex="0" SelectionChanged="Color_SelectionChanged">
+                    <ComboBoxItem Content="Black" Tag="#000000"/>
+                    <ComboBoxItem Content="Gray" Tag="#808080"/>
+                    <ComboBoxItem Content="Blue" Tag="#007ACC"/>
+                    <ComboBoxItem Content="Red" Tag="#C62828"/>
+                    <ComboBoxItem Content="Green" Tag="#2E7D32"/>
+                    <ComboBoxItem Content="White" Tag="#FFFFFF"/>
+                </ComboBox>
             </StackPanel>
             <TextBlock Text="{Binding StatusMessage}" FontSize="11" Foreground="#808080"/>
         </StackPanel>

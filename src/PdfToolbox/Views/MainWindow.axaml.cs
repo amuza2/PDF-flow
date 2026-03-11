@@ -167,4 +167,27 @@ public partial class MainWindow : Window
         if (DataContext is MainWindowViewModel viewModel)
             viewModel.ClearRecentFiles();
     }
+
+    private void Workspace_OnPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel viewModel) return;
+
+        var point = e.GetCurrentPoint(sender as Control);
+        if (!point.Properties.IsLeftButtonPressed) return;
+
+        // Check if the click was on a page thumbnail or its children
+        var source = e.Source as Control;
+        while (source != null)
+        {
+            // If we hit a Border with PageInfo DataContext, it's a page click - don't deselect
+            if (source is Border { DataContext: PageInfo })
+                return;
+            
+            source = source.Parent as Control;
+        }
+
+        // Click was on empty workspace area - deselect all pages
+        viewModel.DeselectAllPages();
+        e.Handled = true;
+    }
 }

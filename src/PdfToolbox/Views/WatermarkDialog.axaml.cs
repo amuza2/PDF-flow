@@ -1,3 +1,4 @@
+using System;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using PdfToolbox.ViewModels;
@@ -21,11 +22,25 @@ public partial class WatermarkDialog : Window
     {
         var result = await _viewModel.ApplyAsync(this);
         if (result != null)
+        {
             Close(result);
+        }
+        else
+        {
+        }
     }
 
     private void Cancel_OnClick(object? sender, RoutedEventArgs e)
     {
         Close(null);
     }
+
+    private void Color_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (sender is ComboBox combo && combo.SelectedItem is ComboBoxItem item && item.Tag is string color)
+        {
+            _viewModel.Color = color;
+        }
+    }
 }
+

@@ -35,8 +35,15 @@
                 <Slider Value="{Binding Opacity}" Minimum="0.05" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
             </StackPanel>
             <StackPanel Spacing="4">
-                <TextBlock Text="Color (hex)" FontSize="12" Foreground="#B0B0B0"/>
-                <TextBox Text="{Binding Color}" Watermark="#808080"/>
+                <TextBlock Text="Color" FontSize="12" Foreground="#B0B0B0"/>
+                <ComboBox SelectedIndex="1" SelectionChanged="Color_SelectionChanged">
+                    <ComboBoxItem Content="Black" Tag="#000000"/>
+                    <ComboBoxItem Content="Gray" Tag="#808080"/>
+                    <ComboBoxItem Content="Blue" Tag="#007ACC"/>
+                    <ComboBoxItem Content="Red" Tag="#C62828"/>
+                    <ComboBoxItem Content="Green" Tag="#2E7D32"/>
+                    <ComboBoxItem Content="White" Tag="#FFFFFF"/>
+                </ComboBox>
             </StackPanel>
             <TextBlock Text="{Binding StatusMessage}" FontSize="11" Foreground="#808080"/>
         </StackPanel>

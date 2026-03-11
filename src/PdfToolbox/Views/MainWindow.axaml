@@ -194,7 +194,7 @@
                                                         </Image.Source>
                                                     </Image>
                                                     <Rectangle Height="120"
-                                                             Fill="#2D2D30"
+                                                             Fill="White"
                                                              Stroke="{StaticResource BorderPrimaryBrush}"
                                                              StrokeThickness="1"
                                                              RadiusX="2"
@@ -255,7 +255,7 @@
                                                         </Image.Source>
                                                     </Image>
                                                     <Rectangle Height="120"
-                                                             Fill="#2D2D30"
+                                                             Fill="White"
                                                              Stroke="{StaticResource SelectionBorderBrush}"
                                                              StrokeThickness="1"
                                                              RadiusX="2"
@@ -362,7 +362,7 @@
                             </StackPanel>
                         </Border>
 
-                        <ScrollViewer Padding="24">
+                        <ScrollViewer Padding="24" PointerPressed="Workspace_OnPointerPressed">
                             <StackPanel Spacing="16">
                                 <!-- Document info bar -->
                                 <Border Background="{StaticResource BackgroundSecondaryBrush}" BorderBrush="{StaticResource BorderPrimaryBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
@@ -405,7 +405,7 @@
                                                         </ContextMenu>
                                                     </Border.ContextMenu>
                                                     <StackPanel Spacing="6">
-                                                        <Border Background="#2D2D30" CornerRadius="4" ClipToBounds="True" Height="200">
+                                                        <Border Background="White" CornerRadius="4" ClipToBounds="True" Height="200">
                                                             <Panel>
                                                                 <Image Stretch="Uniform"
                                                                        IsVisible="{Binding ThumbnailData, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -447,7 +447,7 @@
                                                         </ContextMenu>
                                                     </Border.ContextMenu>
                                                     <StackPanel Spacing="6">
-                                                        <Border Background="#2D2D30" CornerRadius="4" ClipToBounds="True" Height="200">
+                                                        <Border Background="White" CornerRadius="4" ClipToBounds="True" Height="200">
                                                             <Panel>
                                                                 <Image Stretch="Uniform"
                                                                        IsVisible="{Binding ThumbnailData, Converter={x:Static ObjectConverters.IsNotNull}}">

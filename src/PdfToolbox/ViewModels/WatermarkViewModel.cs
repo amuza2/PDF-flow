@@ -1,8 +1,9 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
-using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using PdfToolbox.Models;
 using PdfToolbox.Services;
@@ -13,6 +14,7 @@ public partial class WatermarkViewModel : ViewModelBase
 {
     private readonly IPdfService _pdfService;
     private readonly string _filePath;
+    private readonly List<int> _targetPages;
 
     [ObservableProperty]
     private string _text = "CONFIDENTIAL";
@@ -34,10 +36,11 @@ public partial class WatermarkViewModel : ViewModelBase
 
     public string FileName { get; }
 
-    public WatermarkViewModel(IPdfService pdfService, string filePath)
+    public WatermarkViewModel(IPdfService pdfService, string filePath, IEnumerable<int>? targetPages = null)
     {
         _pdfService = pdfService;
         _filePath = filePath;
+        _targetPages = targetPages?.Distinct().OrderBy(x => x).ToList() ?? new List<int>();
         FileName = System.IO.Path.GetFileName(filePath);
     }
 
@@ -65,7 +68,7 @@ public partial class WatermarkViewModel : ViewModelBase
                 Path.GetDirectoryName(_filePath) ?? Path.GetTempPath(),
                 $".~watermark_{Path.GetFileName(_filePath)}");
 
-            var result = await _pdfService.AddWatermarkAsync(_filePath, tempPath, options);
+            var result = await _pdfService.AddWatermarkAsync(_filePath, tempPath, options, _targetPages);
 
             if (result && File.Exists(tempPath))
             {
@@ -81,7 +84,11 @@ public partial class WatermarkViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Error: {ex.Message}";
+            StatusMessage = $"Error: {ex.GetType().Name}: {ex.Message}";
+            if (ex.InnerException != null)
+            {
+                StatusMessage += $" | Inner: {ex.InnerException.Message}";
+            }
             return null;
         }
     }

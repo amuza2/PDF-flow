@@ -5,6 +5,9 @@ namespace PdfToolbox.Models;
 public partial class PageInfo : ObservableObject
 {
     [ObservableProperty]
+    private int _originalPageNumber;
+
+    [ObservableProperty]
     private int _pageNumber;
     
     [ObservableProperty]

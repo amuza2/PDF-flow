@@ -411,7 +411,7 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (_ownerWindow == null || CurrentDocument == null) return;
 
-        var selectedPages = Pages.Where(p => p.IsSelected).Select(p => p.PageNumber).ToList();
+        var selectedPages = Pages.Where(p => p.IsSelected).Select(p => p.OriginalPageNumber).ToList();
         var vm = new ExportViewModel(_pdfService, CurrentDocument.FilePath, CurrentDocument.PageCount, selectedPages);
         var dialog = new ExportDialog(vm);
         var result = await dialog.ShowDialog<string?>(_ownerWindow);
@@ -451,7 +451,8 @@ public partial class MainWindowViewModel : ViewModelBase
         if (_ownerWindow == null || CurrentDocument == null) return;
 
         var filePath = CurrentDocument.FilePath;
-        var vm = new WatermarkViewModel(_pdfService, filePath);
+        var selectedPages = Pages.Where(p => p.IsSelected).Select(p => p.PageNumber).ToList();
+        var vm = new WatermarkViewModel(_pdfService, filePath, selectedPages);
         var dialog = new WatermarkDialog(vm);
         var result = await dialog.ShowDialog<string?>(_ownerWindow);
 
@@ -589,7 +590,10 @@ public partial class MainWindowViewModel : ViewModelBase
                 var pages = await _pdfService.GetPagesAsync(CurrentDocument.FilePath);
                 Pages.Clear();
                 foreach (var page in pages)
+                {
+                    page.OriginalPageNumber = page.PageNumber;
                     Pages.Add(page);
+                }
                 CurrentDocument.PageCount = Pages.Count;
                 CurrentDocument.IsModified = true;
                 NotifyDocumentPropertiesChanged();
@@ -726,12 +730,15 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (CurrentDocument == null) return;
 
-        var newOrder = Pages.Select(p => p.PageNumber).ToList();
+        var newOrder = Pages.Select(p => p.OriginalPageNumber).ToList();
         var success = await _pdfService.ReorderPagesAsync(CurrentDocument.FilePath, newOrder);
         if (success)
         {
             for (int i = 0; i < Pages.Count; i++)
+            {
+                Pages[i].OriginalPageNumber = i + 1;
                 Pages[i].PageNumber = i + 1;
+            }
             StatusMessage = "Page order saved";
         }
     }
@@ -820,6 +827,14 @@ public partial class MainWindowViewModel : ViewModelBase
         UpdateSelectionState();
     }
 
+    public void DeselectAllPages()
+    {
+        foreach (var p in Pages)
+            p.IsSelected = false;
+        _lastSelectedPageNumber = null;
+        UpdateSelectionState();
+    }
+
     private void UpdateSelectionState()
     {
         SelectedPageCount = Pages.Count(p => p.IsSelected);
@@ -875,7 +890,10 @@ public partial class MainWindowViewModel : ViewModelBase
         var pages = await _pdfService.GetPagesAsync(filePath);
         Pages.Clear();
         foreach (var page in pages)
+        {
+            page.OriginalPageNumber = page.PageNumber;
             Pages.Add(page);
+        }
 
         AddRecentFile(filePath);
         IsDocumentLoaded = true;

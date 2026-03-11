@@ -21,7 +21,7 @@ public interface IPdfService
     Task<bool> ExportToImagesAsync(string filePath, string outputFolder, ImageExportFormat format, int dpi, IList<int>? pageNumbers = null);
     Task<bool> ExportToTextAsync(string filePath, string outputPath, IList<int>? pageNumbers = null);
     Task<bool> UpdateMetadataAsync(string filePath, string? title, string? author, string? subject, string? keywords);
-    Task<bool> AddWatermarkAsync(string filePath, string outputPath, WatermarkOptions options);
+    Task<bool> AddWatermarkAsync(string filePath, string outputPath, WatermarkOptions options, IList<int>? pageNumbers = null);
     Task<bool> AddPageNumbersAsync(string filePath, string outputPath, PageNumberOptions options);
     Task<bool> SetPasswordAsync(string filePath, string outputPath, string? userPassword, string? ownerPassword);
     Task<bool> RemovePasswordAsync(string filePath, string outputPath, string password);

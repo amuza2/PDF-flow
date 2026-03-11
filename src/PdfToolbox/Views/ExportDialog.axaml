@@ -25,13 +25,14 @@
                 <StackPanel Spacing="8">
                     <TextBlock Text="Export Format" FontSize="13" FontWeight="SemiBold" Foreground="#E0E0E0"/>
                     <RadioButton GroupName="Format" Content="PDF Document" Foreground="#B0B0B0"
-                                 IsChecked="{Binding ExportFormat, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=0}"/>
+                                 IsChecked="True"
+                                 Checked="PdfFormat_OnChecked"/>
                     <RadioButton GroupName="Format" Content="PNG Images" Foreground="#B0B0B0"
-                                 IsChecked="{Binding ExportFormat, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=1}"/>
+                                 Checked="PngFormat_OnChecked"/>
                     <RadioButton GroupName="Format" Content="JPEG Images" Foreground="#B0B0B0"
-                                 IsChecked="{Binding ExportFormat, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=2}"/>
+                                 Checked="JpegFormat_OnChecked"/>
                     <RadioButton GroupName="Format" Content="Plain Text" Foreground="#B0B0B0"
-                                 IsChecked="{Binding ExportFormat, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=3}"/>
+                                 Checked="TextFormat_OnChecked"/>
                 </StackPanel>
 
                 <Rectangle Height="1" Fill="#3F3F46"/>
@@ -40,11 +41,12 @@
                 <StackPanel Spacing="8">
                     <TextBlock Text="Page Range" FontSize="13" FontWeight="SemiBold" Foreground="#E0E0E0"/>
                     <RadioButton GroupName="PageRange" Content="{Binding TotalPages, StringFormat='All pages ({0})'}" Foreground="#B0B0B0"
-                                 IsChecked="{Binding PageRangeOption, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=0}"/>
+                                 IsChecked="True"
+                                 Checked="AllPages_OnChecked"/>
                     <RadioButton GroupName="PageRange" Content="{Binding SelectedPages.Count, StringFormat='Selected pages ({0})'}" Foreground="#B0B0B0"
-                                 IsChecked="{Binding PageRangeOption, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=1}"/>
+                                 Checked="SelectedPages_OnChecked"/>
                     <RadioButton GroupName="PageRange" Content="Custom range" Foreground="#B0B0B0"
-                                 IsChecked="{Binding PageRangeOption, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=2}"/>
+                                 Checked="CustomRange_OnChecked"/>
                     <TextBox Text="{Binding CustomRange}" Background="#2D2D30" Foreground="#E0E0E0"
                              BorderBrush="#3F3F46" Padding="8,6" Watermark="e.g. 1-3, 5, 7-10"
                              IsVisible="{Binding PageRangeOption, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=2}"/>
