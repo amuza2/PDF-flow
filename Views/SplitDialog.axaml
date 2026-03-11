@@ -1,0 +1,88 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PdfToolbox.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="550"
+        x:Class="PdfToolbox.Views.SplitDialog"
+        x:DataType="vm:SplitViewModel"
+        Title="Split PDF"
+        Width="600" Height="550"
+        MinWidth="500" MinHeight="400"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#1E1E1E">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="24">
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,16">
+            <TextBlock Text="{Binding FileName, StringFormat='Split PDF — {0}'}" FontSize="18" FontWeight="SemiBold" Foreground="#E0E0E0"/>
+            <TextBlock Text="{Binding TotalPages, StringFormat='{}{0} pages'}" FontSize="13" Foreground="#808080"/>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1">
+            <StackPanel Spacing="16">
+                <!-- Split Method -->
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Split Method" FontSize="13" FontWeight="SemiBold" Foreground="#E0E0E0"/>
+                    <RadioButton GroupName="SplitMethod" Content="Split by Range" Foreground="#B0B0B0"
+                                 IsChecked="{Binding SplitMethod, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=0}"
+                                 Command="{Binding UpdatePreviewCommand}"/>
+                    <RadioButton GroupName="SplitMethod" Content="Split Every N Pages" Foreground="#B0B0B0"
+                                 IsChecked="{Binding SplitMethod, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=1}"
+                                 Command="{Binding UpdatePreviewCommand}"/>
+                    <RadioButton GroupName="SplitMethod" Content="Split Each Page" Foreground="#B0B0B0"
+                                 IsChecked="{Binding SplitMethod, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=2}"
+                                 Command="{Binding UpdatePreviewCommand}"/>
+                </StackPanel>
+
+                <!-- Range input (method 0) -->
+                <StackPanel Spacing="4" IsVisible="{Binding SplitMethod, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=0}">
+                    <TextBlock Text="Page Ranges (e.g. 1-3, 5, 7-10)" FontSize="12" Foreground="#808080"/>
+                    <TextBox Text="{Binding RangeInput}" Background="#2D2D30" Foreground="#E0E0E0"
+                             BorderBrush="#3F3F46" Padding="8,6" Watermark="1-3, 4-6, 7-10"/>
+                </StackPanel>
+
+                <!-- Every N input (method 1) -->
+                <StackPanel Spacing="4" IsVisible="{Binding SplitMethod, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=1}">
+                    <TextBlock Text="Pages per file" FontSize="12" Foreground="#808080"/>
+                    <NumericUpDown Value="{Binding SplitEveryN}" Minimum="1" Maximum="1000"
+                                   Background="#2D2D30" Foreground="#E0E0E0" BorderBrush="#3F3F46"/>
+                </StackPanel>
+
+                <!-- Naming Pattern -->
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Naming Pattern" FontSize="12" Foreground="#808080"/>
+                    <TextBox Text="{Binding NamingPattern}" Background="#2D2D30" Foreground="#E0E0E0"
+                             BorderBrush="#3F3F46" Padding="8,6"/>
+                    <TextBlock Text="Variables: {original} = source name, {n} = part number" FontSize="10" Foreground="#505050"/>
+                </StackPanel>
+
+                <!-- Preview -->
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Preview" FontSize="13" FontWeight="SemiBold" Foreground="#E0E0E0"/>
+                    <Border Background="#2D2D30" BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="4" Padding="8" MaxHeight="150">
+                        <ScrollViewer>
+                            <ItemsControl ItemsSource="{Binding PreviewFiles}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" FontSize="11" Foreground="#B0B0B0" Margin="0,2"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
+            <TextBlock Text="{Binding StatusMessage}" Foreground="#808080" FontSize="12" VerticalAlignment="Center" Margin="0,0,16,0"/>
+            <Button Content="Cancel" Click="CancelButton_OnClick"
+                    MinWidth="80" Background="#3F3F46" Foreground="#E0E0E0" Padding="12,6"/>
+            <Button Content="Split" Command="{Binding SplitCommand}"
+                    MinWidth="80" Background="#0078D4" Foreground="White" Padding="12,6" FontWeight="SemiBold"/>
+        </StackPanel>
+    </Grid>
+</Window>

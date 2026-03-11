@@ -1,104 +1,152 @@
+using System;
+using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Input;
-using System.Linq;
+using Avalonia.Interactivity;
 using PdfToolbox.Models;
 using PdfToolbox.ViewModels;
+
+#pragma warning disable CS0618 // Suppress obsolete DragDrop API warnings (Avalonia 11.x migration)
 
 namespace PdfToolbox.Views;
 
 public partial class MainWindow : Window
 {
+    private int _dragStartIndex = -1;
+
     public MainWindow()
     {
         InitializeComponent();
+
         AddHandler(DragDrop.DropEvent, Window_OnDrop);
         AddHandler(DragDrop.DragOverEvent, Window_OnDragOver);
     }
 
-    private void PageBorder_OnPointerPressed(object? sender, PointerPressedEventArgs e)
+    protected override void OnOpened(EventArgs e)
     {
-        if (sender is not Border border)
-        {
-            return;
-        }
-
-        if (DataContext is not MainWindowViewModel viewModel)
-        {
-            return;
-        }
-
-        if (border.DataContext is not PageInfo page)
-        {
-            return;
-        }
-
-        var keyModifiers = e.KeyModifiers;
-        if (keyModifiers.HasFlag(KeyModifiers.Control))
-        {
-            viewModel.TogglePageSelection(page);
-            return;
-        }
-
-        viewModel.SelectPage(page);
-    }
-
-    private async void RecentFileBorder_OnPointerPressed(object? sender, PointerPressedEventArgs e)
-    {
-        if (sender is not Border border)
-        {
-            return;
-        }
-
-        if (DataContext is not MainWindowViewModel viewModel)
-        {
-            return;
-        }
-
-        if (border.DataContext is not string filePath)
-        {
-            return;
-        }
-
-        await viewModel.OpenRecentFileAsync(filePath);
-    }
-
-    private void ClearRecentFiles_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
+        base.OnOpened(e);
         if (DataContext is MainWindowViewModel viewModel)
         {
-            viewModel.ClearRecentFiles();
+            viewModel.SetStorageProvider(StorageProvider);
+            viewModel.SetOwnerWindow(this);
         }
     }
 
-    private void Window_OnDragOver(object? sender, DragEventArgs e)
+    private void PageBorder_OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-#pragma warning disable CS0618
-        if (e.Data.Contains(DataFormats.Files))
-        {
-            e.DragEffects = DragDropEffects.Copy;
+        if (DataContext is not MainWindowViewModel viewModel)
             return;
-        }
 
-        e.DragEffects = DragDropEffects.None;
-#pragma warning restore CS0618
+        if (sender is not Border border || border.DataContext is not PageInfo page)
+            return;
+
+        var point = e.GetCurrentPoint(border);
+        if (!point.Properties.IsLeftButtonPressed) return;
+
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+        {
+            viewModel.SelectPageRange(page);
+        }
+        else if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        {
+            viewModel.TogglePageSelection(page);
+        }
+        else
+        {
+            viewModel.SelectPage(page);
+        }
+    }
+
+    private void PageBorder_OnPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel viewModel) return;
+        if (sender is not Border border || border.DataContext is not PageInfo page) return;
+
+        var point = e.GetCurrentPoint(border);
+        if (!point.Properties.IsLeftButtonPressed) return;
+
+        var index = viewModel.Pages.IndexOf(page);
+        if (index < 0) return;
+
+        _dragStartIndex = index;
+
+        var dragData = new DataObject();
+        dragData.Set("PageDragIndex", index.ToString());
+
+#pragma warning disable CS4014
+        DragDrop.DoDragDrop(e, dragData, DragDropEffects.Move);
+#pragma warning restore CS4014
+    }
+
+    private async void PageBorder_OnDrop(object? sender, DragEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel viewModel) return;
+        if (sender is not Border border || border.DataContext is not PageInfo targetPage) return;
+
+        if (e.Data.Contains("PageDragIndex"))
+        {
+            var fromStr = e.Data.Get("PageDragIndex") as string;
+            if (int.TryParse(fromStr, out var fromIndex))
+            {
+                var toIndex = viewModel.Pages.IndexOf(targetPage);
+                if (toIndex >= 0 && fromIndex != toIndex)
+                {
+                    await viewModel.MovePageByDragAsync(fromIndex, toIndex);
+                }
+            }
+            e.Handled = true;
+        }
+    }
+
+    private void PageBorder_OnDragOver(object? sender, DragEventArgs e)
+    {
+        if (e.Data.Contains("PageDragIndex"))
+        {
+            e.DragEffects = DragDropEffects.Move;
+        }
+        else
+        {
+            e.DragEffects = DragDropEffects.None;
+        }
     }
 
     private async void Window_OnDrop(object? sender, DragEventArgs e)
     {
-        if (DataContext is not MainWindowViewModel viewModel)
-        {
-            return;
-        }
+        if (e.Data.Contains("PageDragIndex")) return;
 
-#pragma warning disable CS0618
+        if (DataContext is not MainWindowViewModel viewModel) return;
+
         var files = e.Data.GetFiles();
-#pragma warning restore CS0618
         var file = files?.FirstOrDefault();
-        if (file?.Path is null)
-        {
-            return;
-        }
+        if (file?.Path is null) return;
 
         await viewModel.OpenFilePathAsync(file.Path.LocalPath);
+    }
+
+    private void Window_OnDragOver(object? sender, DragEventArgs e)
+    {
+        if (e.Data.Contains("PageDragIndex"))
+        {
+            e.DragEffects = DragDropEffects.Move;
+            return;
+        }
+
+        e.DragEffects = e.Data.Contains(DataFormats.Files) ? DragDropEffects.Copy : DragDropEffects.None;
+    }
+
+    private async void RecentFileBorder_OnPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel viewModel) return;
+        if (sender is not Border border || border.DataContext is not string filePath) return;
+
+        var point = e.GetCurrentPoint(border);
+        if (point.Properties.IsLeftButtonPressed)
+            await viewModel.OpenRecentFileAsync(filePath);
+    }
+
+    private void ClearRecentFiles_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainWindowViewModel viewModel)
+            viewModel.ClearRecentFiles();
     }
 }

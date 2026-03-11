@@ -1,0 +1,78 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PdfToolbox.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="450"
+        x:Class="PdfToolbox.Views.CompressDialog"
+        x:DataType="vm:CompressViewModel"
+        Title="Compress PDF"
+        Width="500" Height="450"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#1E1E1E">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="24">
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,16">
+            <TextBlock Text="{Binding FileName, StringFormat='Compress — {0}'}" FontSize="18" FontWeight="SemiBold" Foreground="#E0E0E0"/>
+            <TextBlock Text="{Binding OriginalSizeFormatted, StringFormat='Current size: {0}'}" FontSize="13" Foreground="#808080"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Spacing="16">
+            <!-- Presets -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="Compression Preset" FontSize="13" FontWeight="SemiBold" Foreground="#E0E0E0"/>
+
+                <RadioButton GroupName="Preset" Foreground="#B0B0B0"
+                             IsChecked="{Binding SelectedPreset, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:CompressViewModel.HighQualityPreset}}">
+                    <StackPanel>
+                        <TextBlock Text="High Quality" FontWeight="SemiBold" Foreground="#E0E0E0"/>
+                        <TextBlock Text="~80% of original size, minimal quality loss" FontSize="11" Foreground="#808080"/>
+                    </StackPanel>
+                </RadioButton>
+
+                <RadioButton GroupName="Preset" Foreground="#B0B0B0"
+                             IsChecked="{Binding SelectedPreset, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:CompressViewModel.BalancedPreset}}">
+                    <StackPanel>
+                        <TextBlock Text="Balanced (Recommended)" FontWeight="SemiBold" Foreground="#E0E0E0"/>
+                        <TextBlock Text="~50% of original size, good quality" FontSize="11" Foreground="#808080"/>
+                    </StackPanel>
+                </RadioButton>
+
+                <RadioButton GroupName="Preset" Foreground="#B0B0B0"
+                             IsChecked="{Binding SelectedPreset, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:CompressViewModel.MaximumPreset}}">
+                    <StackPanel>
+                        <TextBlock Text="Maximum Compression" FontWeight="SemiBold" Foreground="#E0E0E0"/>
+                        <TextBlock Text="~30% of original size, lower quality" FontSize="11" Foreground="#808080"/>
+                    </StackPanel>
+                </RadioButton>
+            </StackPanel>
+
+            <Rectangle Height="1" Fill="#3F3F46"/>
+
+            <!-- Estimates -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="Estimated Result" FontSize="13" FontWeight="SemiBold" Foreground="#E0E0E0"/>
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Original:" Foreground="#808080" Margin="0,0,12,4"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding OriginalSizeFormatted}" Foreground="#E0E0E0"/>
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Estimated:" Foreground="#808080" Margin="0,0,12,4"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding EstimatedSize}" Foreground="#0078D4"/>
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Result:" Foreground="#808080" Margin="0,0,12,4"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CompressionRatio}" Foreground="#388E3C"/>
+                </Grid>
+            </StackPanel>
+
+            <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="#808080"/>
+        </StackPanel>
+
+        <!-- Footer -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
+            <Button Content="Cancel" Click="CancelButton_OnClick"
+                    MinWidth="80" Background="#3F3F46" Foreground="#E0E0E0" Padding="12,6"/>
+            <Button Content="Compress" Command="{Binding CompressCommand}"
+                    MinWidth="80" Background="#0078D4" Foreground="White" Padding="12,6" FontWeight="SemiBold"/>
+        </StackPanel>
+    </Grid>
+</Window>

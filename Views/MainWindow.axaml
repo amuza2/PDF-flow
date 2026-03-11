@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:PdfToolbox.ViewModels"
         xmlns:models="using:PdfToolbox.Models"
+        xmlns:local="using:PdfToolbox.Converters"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="1400" d:DesignHeight="900"
@@ -60,9 +61,16 @@
                         <MenuItem Header="_Split PDF..." Command="{Binding SplitPdfCommand}" InputGesture="Ctrl+Shift+M"/>
                         <MenuItem Header="_Compress..." Command="{Binding CompressPdfCommand}" InputGesture="Ctrl+K"/>
                         <Separator/>
-                        <MenuItem Header="_Rotate Pages..." Command="{Binding RotatePageCommand}" InputGesture="Ctrl+R"/>
+                        <MenuItem Header="_Rotate Pages" Foreground="#E0E0E0">
+                            <MenuItem Header="Rotate 90° CW" Command="{Binding RotatePageCwCommand}" InputGesture="Ctrl+R"/>
+                            <MenuItem Header="Rotate 90° CCW" Command="{Binding RotatePageCcwCommand}"/>
+                            <MenuItem Header="Rotate 180°" Command="{Binding RotatePage180Command}"/>
+                        </MenuItem>
                         <MenuItem Header="_Extract Pages..." Command="{Binding ExtractPageCommand}" InputGesture="Ctrl+X"/>
                         <MenuItem Header="_Delete Pages..." Command="{Binding DeletePageCommand}" InputGesture="Delete"/>
+                        <Separator/>
+                        <MenuItem Header="Move Page _Up" Command="{Binding MovePageUpCommand}"/>
+                        <MenuItem Header="Move Page _Down" Command="{Binding MovePageDownCommand}"/>
                         <Separator/>
                         <MenuItem Header="Add _Watermark..."/>
                         <MenuItem Header="_Password Protect..."/>
@@ -87,8 +95,12 @@
                         <Button Classes="Secondary" Content="Split" Command="{Binding SplitPdfCommand}"/>
                         <Button Classes="Secondary" Content="Compress" Command="{Binding CompressPdfCommand}"/>
                         <Rectangle Width="1" Fill="{StaticResource BorderPrimaryBrush}" Margin="8,4"/>
-                        <Button Classes="Secondary" Content="Rotate" Command="{Binding RotatePageCommand}"/>
+                        <Button Classes="Secondary" Content="Rotate CW" Command="{Binding RotatePageCwCommand}"/>
+                        <Button Classes="Secondary" Content="Rotate CCW" Command="{Binding RotatePageCcwCommand}"/>
                         <Button Classes="Destructive" Content="Delete" Command="{Binding DeletePageCommand}"/>
+                        <Rectangle Width="1" Fill="{StaticResource BorderPrimaryBrush}" Margin="8,4"/>
+                        <Button Classes="Secondary" Content="▲" Command="{Binding MovePageUpCommand}" ToolTip.Tip="Move page up"/>
+                        <Button Classes="Secondary" Content="▼" Command="{Binding MovePageDownCommand}" ToolTip.Tip="Move page down"/>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -123,6 +135,10 @@
                                     <DataTemplate x:DataType="models:PageInfo">
                                         <Grid>
                                             <Border PointerPressed="PageBorder_OnPointerPressed"
+                                                    PointerMoved="PageBorder_OnPointerMoved"
+                                                    DragDrop.AllowDrop="True"
+                                                    DragDrop.Drop="PageBorder_OnDrop"
+                                                    DragDrop.DragOver="PageBorder_OnDragOver"
                                                     Padding="8"
                                                     Margin="0,0,0,8"
                                                     BorderBrush="{StaticResource BorderPrimaryBrush}"
@@ -147,16 +163,31 @@
                                                     <TextBlock Text="{Binding Rotation, StringFormat='Rotation: {0}°'}"
                                                              FontSize="11"
                                                              Foreground="{StaticResource TextTertiaryBrush}"/>
+                                                    <Image Height="120" Stretch="Uniform"
+                                                           IsVisible="{Binding ThumbnailData, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                        <Image.Source>
+                                                            <Binding Path="ThumbnailData">
+                                                                <Binding.Converter>
+                                                                    <x:Static Member="local:ByteArrayToBitmapConverter.Instance"/>
+                                                                </Binding.Converter>
+                                                            </Binding>
+                                                        </Image.Source>
+                                                    </Image>
                                                     <Rectangle Height="120"
                                                              Fill="#2D2D30"
                                                              Stroke="{StaticResource BorderPrimaryBrush}"
                                                              StrokeThickness="1"
                                                              RadiusX="2"
-                                                             RadiusY="2"/>
+                                                             RadiusY="2"
+                                                             IsVisible="{Binding ThumbnailData, Converter={x:Static ObjectConverters.IsNull}}"/>
                                                 </StackPanel>
                                             </Border>
 
                                             <Border PointerPressed="PageBorder_OnPointerPressed"
+                                                    PointerMoved="PageBorder_OnPointerMoved"
+                                                    DragDrop.AllowDrop="True"
+                                                    DragDrop.Drop="PageBorder_OnDrop"
+                                                    DragDrop.DragOver="PageBorder_OnDragOver"
                                                     Padding="8"
                                                     Margin="0,0,0,8"
                                                     BorderBrush="{StaticResource SelectionBorderBrush}"
@@ -180,12 +211,23 @@
                                                     <Border Background="#33FFFFFF" CornerRadius="2" Padding="4,2" HorizontalAlignment="Left">
                                                         <TextBlock Text="Selected" FontSize="10" FontWeight="SemiBold" Foreground="White"/>
                                                     </Border>
+                                                    <Image Height="120" Stretch="Uniform"
+                                                           IsVisible="{Binding ThumbnailData, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                        <Image.Source>
+                                                            <Binding Path="ThumbnailData">
+                                                                <Binding.Converter>
+                                                                    <x:Static Member="local:ByteArrayToBitmapConverter.Instance"/>
+                                                                </Binding.Converter>
+                                                            </Binding>
+                                                        </Image.Source>
+                                                    </Image>
                                                     <Rectangle Height="120"
                                                              Fill="#2D2D30"
                                                              Stroke="{StaticResource SelectionBorderBrush}"
                                                              StrokeThickness="1"
                                                              RadiusX="2"
-                                                             RadiusY="2"/>
+                                                             RadiusY="2"
+                                                             IsVisible="{Binding ThumbnailData, Converter={x:Static ObjectConverters.IsNull}}"/>
                                                 </StackPanel>
                                             </Border>
                                         </Grid>

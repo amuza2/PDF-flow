@@ -1,0 +1,33 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="420" d:DesignHeight="250"
+        x:Class="PdfToolbox.Views.ConfirmationDialog"
+        Title="Confirm Action"
+        Width="420" Height="250"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#2D2D30">
+
+    <Grid Margin="24" RowDefinitions="Auto,Auto,Auto,*,Auto">
+        <TextBlock Grid.Row="0" x:Name="TitleText" Text="Confirm Action"
+                   FontSize="18" FontWeight="SemiBold" Foreground="#E0E0E0"
+                   Margin="0,0,0,12"/>
+
+        <TextBlock Grid.Row="1" x:Name="MessageText" Text="Are you sure?"
+                   FontSize="14" Foreground="#B0B0B0" TextWrapping="Wrap"
+                   Margin="0,0,0,16"/>
+
+        <CheckBox Grid.Row="2" x:Name="DontAskCheckBox" Content="Don't ask again"
+                  Foreground="#808080" FontSize="12" Margin="0,0,0,12"
+                  IsVisible="False"/>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button x:Name="CancelButton" Content="Cancel" Click="CancelButton_OnClick"
+                    MinWidth="80" Background="#3F3F46" Foreground="#E0E0E0"/>
+            <Button x:Name="ConfirmButton" Content="Confirm" Click="ConfirmButton_OnClick"
+                    MinWidth="80" Background="#D32F2F" Foreground="White"/>
+        </StackPanel>
+    </Grid>
+</Window>

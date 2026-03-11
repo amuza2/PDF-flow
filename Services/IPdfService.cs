@@ -12,4 +12,12 @@ public interface IPdfService
     Task<bool> RotatePageAsync(string filePath, int pageNumber, int degrees);
     Task<bool> DeletePageAsync(string filePath, int pageNumber);
     Task<bool> SaveDocumentAsync(string filePath, string outputPath);
+    Task<bool> MergeDocumentsAsync(IList<string> inputFiles, string outputPath);
+    Task<List<string>> SplitDocumentAsync(string filePath, IList<PageRange> ranges, string outputFolder, string namingPattern);
+    Task<bool> ExtractPagesAsync(string filePath, IList<int> pageNumbers, string outputPath);
+    Task<bool> ReorderPagesAsync(string filePath, IList<int> newPageOrder);
+    Task<bool> CompressDocumentAsync(string filePath, string outputPath, CompressionPreset preset);
+    Task<bool> ExportToPdfAsync(string filePath, string outputPath, IList<int>? pageNumbers = null);
+    Task<bool> ExportToImagesAsync(string filePath, string outputFolder, ImageExportFormat format, int dpi, IList<int>? pageNumbers = null);
+    Task<bool> ExportToTextAsync(string filePath, string outputPath, IList<int>? pageNumbers = null);
 }
