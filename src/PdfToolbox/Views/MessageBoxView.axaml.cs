@@ -20,33 +20,50 @@ public enum MessageBoxResult
     DontSave
 }
 
-public partial class MessageBoxView : Window
+public partial class MessageBoxViewModel : ObservableObject
 {
+    [ObservableProperty]
     private string _message = "";
+
+    [ObservableProperty]
     private MessageBoxButtons _buttons = MessageBoxButtons.OK;
-    private MessageBoxResult _result = MessageBoxResult.None;
-
-    public string Message
-    {
-        get => _message;
-        set { _message = value; }
-    }
-
-    public MessageBoxButtons Buttons
-    {
-        get => _buttons;
-        set { _buttons = value; }
-    }
 
     public bool ShowSaveButton => Buttons == MessageBoxButtons.SaveDontSaveCancel;
     public bool ShowDontSaveButton => Buttons == MessageBoxButtons.SaveDontSaveCancel;
     public bool ShowCancelButton => Buttons == MessageBoxButtons.OKCancel || Buttons == MessageBoxButtons.SaveDontSaveCancel;
     public bool ShowOkButton => Buttons == MessageBoxButtons.OK || Buttons == MessageBoxButtons.OKCancel;
 
+    partial void OnButtonsChanged(MessageBoxButtons value)
+    {
+        OnPropertyChanged(nameof(ShowSaveButton));
+        OnPropertyChanged(nameof(ShowDontSaveButton));
+        OnPropertyChanged(nameof(ShowCancelButton));
+        OnPropertyChanged(nameof(ShowOkButton));
+    }
+}
+
+public partial class MessageBoxView : Window
+{
+    private MessageBoxResult _result = MessageBoxResult.None;
+    private readonly MessageBoxViewModel _viewModel;
+
+    public string Message
+    {
+        get => _viewModel.Message;
+        set => _viewModel.Message = value;
+    }
+
+    public MessageBoxButtons Buttons
+    {
+        get => _viewModel.Buttons;
+        set => _viewModel.Buttons = value;
+    }
+
     public MessageBoxView()
     {
+        _viewModel = new MessageBoxViewModel();
+        DataContext = _viewModel;
         InitializeComponent();
-        DataContext = this;
     }
 
     private void SaveButton_Click(object? sender, RoutedEventArgs e)
