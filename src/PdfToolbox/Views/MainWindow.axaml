@@ -392,14 +392,19 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="models:PageInfo">
-                                            <Grid Width="196" Margin="4">
-                                                <!-- Drop indicator (shown before this page during drag) -->
-                                                <Border Width="4" Background="#0078D4" CornerRadius="2" 
-                                                        HorizontalAlignment="Left" Margin="-8,0,0,0"
-                                                        IsVisible="{Binding ShowDropIndicatorBefore}"/>
-                                                
-                                                <!-- Unselected card -->
-                                                <Border Padding="8" CornerRadius="6"
+                                            <Grid Margin="4">
+                                                <Grid.Width>
+                                                    <Binding Path="$parent[Window].((vm:MainWindowViewModel)DataContext).ZoomLevel" Converter="{x:Static local:ZoomToWidthConverter.Instance}"/>
+                                                </Grid.Width>
+                                                <Viewbox Stretch="Uniform">
+                                                    <Grid Width="196">
+                                                        <!-- Drop indicator (shown before this page during drag) -->
+                                                        <Border Width="4" Background="#0078D4" CornerRadius="2" 
+                                                                HorizontalAlignment="Left" Margin="-8,0,0,0"
+                                                                IsVisible="{Binding ShowDropIndicatorBefore}"/>
+                                                        
+                                                        <!-- Unselected card -->
+                                                        <Border Padding="8" CornerRadius="6"
                                                         Background="{StaticResource BackgroundTertiaryBrush}"
                                                         BorderBrush="{StaticResource BorderPrimaryBrush}"
                                                         BorderThickness="1" Cursor="Hand"
@@ -495,6 +500,8 @@
                                                         <TextBlock Text="{Binding PageSize}" FontSize="10" Foreground="{StaticResource SelectionTextBrush}"/>
                                                     </StackPanel>
                                                 </Border>
+                                                    </Grid>
+                                                </Viewbox>
                                             </Grid>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
