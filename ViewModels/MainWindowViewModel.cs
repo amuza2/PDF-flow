@@ -4,6 +4,8 @@ using System.Linq;
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -76,9 +78,12 @@ public partial class MainWindowViewModel : ViewModelBase
         : "No recent files yet";
 
     public ICommand OpenFileCommand { get; }
+    public ICommand OpenMultipleFilesCommand { get; }
     public ICommand SaveFileCommand { get; }
+    public ICommand SaveAsFileCommand { get; }
     public ICommand ExportFileCommand { get; }
     public ICommand CloseDocumentCommand { get; }
+    public ICommand ExitApplicationCommand { get; }
     public ICommand MergePdfsCommand { get; }
     public ICommand SplitPdfCommand { get; }
     public ICommand CompressPdfCommand { get; }
@@ -92,14 +97,71 @@ public partial class MainWindowViewModel : ViewModelBase
     {
     }
 
+    private async Task OpenMultipleFilesAsync()
+    {
+        if (_storageProvider == null)
+        {
+            StatusMessage = "Error: Storage provider not initialized";
+            return;
+        }
+
+        try
+        {
+            var fileTypes = new FilePickerFileType[]
+            {
+                new("PDF Files") { Patterns = new[] { "*.pdf" } },
+                new("All Files") { Patterns = new[] { "*" } }
+            };
+
+            var files = await _storageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = "Open Multiple PDF Files",
+                AllowMultiple = true,
+                FileTypeFilter = fileTypes
+            });
+
+            var validPaths = files
+                .Select(file => file.Path.LocalPath)
+                .Where(path => !string.IsNullOrWhiteSpace(path) && File.Exists(path) && string.Equals(Path.GetExtension(path), ".pdf", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            if (validPaths.Count == 0)
+            {
+                StatusMessage = "No supported PDF files were selected";
+                return;
+            }
+
+            await OpenFilePathAsync(validPaths[0]);
+
+            foreach (var path in validPaths.Skip(1))
+            {
+                AddRecentFile(path);
+            }
+
+            if (validPaths.Count > 1)
+            {
+                StatusMessage = $"Loaded 1 of {validPaths.Count} selected PDFs";
+            }
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Error opening multiple files: {ex.Message}";
+        }
+    }
+
+    private bool CanOpenMultipleFiles() => _storageProvider != null;
+
     public MainWindowViewModel(IPdfService pdfService)
     {
         _pdfService = pdfService;
         
         OpenFileCommand = new AsyncRelayCommand(OpenFileAsync);
+        OpenMultipleFilesCommand = new AsyncRelayCommand(OpenMultipleFilesAsync, CanOpenMultipleFiles);
         SaveFileCommand = new AsyncRelayCommand(SaveFileAsync, CanSaveFile);
+        SaveAsFileCommand = new AsyncRelayCommand(SaveAsFileAsync, CanSaveAsFile);
         ExportFileCommand = new RelayCommand(ExportFile, CanExportFile);
         CloseDocumentCommand = new RelayCommand(CloseDocument, CanCloseDocument);
+        ExitApplicationCommand = new RelayCommand(ExitApplication);
         MergePdfsCommand = new RelayCommand(MergePdfs);
         SplitPdfCommand = new RelayCommand(SplitPdf, CanSplitPdf);
         CompressPdfCommand = new RelayCommand(CompressPdf, CanCompressPdf);
@@ -113,6 +175,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public void SetStorageProvider(IStorageProvider storageProvider)
     {
         _storageProvider = storageProvider;
+        RefreshCommandStates();
     }
 
     private async Task OpenFileAsync()
@@ -194,6 +257,65 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private bool CanSaveFile() => IsDocumentLoaded && CurrentDocument?.IsModified == true;
 
+    private async Task SaveAsFileAsync()
+    {
+        if (_storageProvider == null)
+        {
+            StatusMessage = "Error: Storage provider not initialized";
+            return;
+        }
+
+        if (CurrentDocument == null)
+        {
+            return;
+        }
+
+        try
+        {
+            var file = await _storageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = "Save PDF As",
+                SuggestedFileName = CurrentDocument.FileName,
+                FileTypeChoices = new[]
+                {
+                    new FilePickerFileType("PDF Files") { Patterns = new[] { "*.pdf" } }
+                },
+                DefaultExtension = "pdf"
+            });
+
+            if (file?.Path is null)
+            {
+                return;
+            }
+
+            var savePath = file.Path.LocalPath;
+            var success = await _pdfService.SaveDocumentAsync(CurrentDocument.FilePath, savePath);
+            if (!success)
+            {
+                StatusMessage = "Error: Could not save document";
+                return;
+            }
+
+            CurrentDocument.FilePath = savePath;
+            CurrentDocument.FileName = Path.GetFileName(savePath);
+            CurrentDocument.ModifiedDate = DateTime.Now;
+            CurrentDocument.IsModified = false;
+            AddRecentFile(savePath);
+
+            OnPropertyChanged(nameof(IsDocumentModified));
+            OnPropertyChanged(nameof(WorkspaceDocumentStatus));
+            OnPropertyChanged(nameof(WorkspaceDocumentTitle));
+            RefreshCommandStates();
+            StatusMessage = $"Saved as: {CurrentDocument.FileName}";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Error saving as: {ex.Message}";
+        }
+    }
+
+    private bool CanSaveAsFile() => IsDocumentLoaded;
+
     private void ExportFile()
     {
         StatusMessage = "Export functionality coming soon...";
@@ -222,10 +344,19 @@ public partial class MainWindowViewModel : ViewModelBase
         OnPropertyChanged(nameof(WorkspaceDocumentStatus));
         OnPropertyChanged(nameof(WorkspaceDocumentTitle));
         OnPropertyChanged(nameof(WorkspaceDocumentAuthor));
+        RefreshCommandStates();
         StatusMessage = "Ready";
     }
 
     private bool CanCloseDocument() => IsDocumentLoaded;
+
+    private void ExitApplication()
+    {
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime lifetime)
+        {
+            lifetime.Shutdown();
+        }
+    }
 
     private void MergePdfs()
     {
@@ -389,6 +520,7 @@ public partial class MainWindowViewModel : ViewModelBase
         OnPropertyChanged(nameof(HomeRecentFilesSummary));
         OnPropertyChanged(nameof(WorkspaceSubtitle));
         OnPropertyChanged(nameof(WorkspaceHint));
+        RefreshCommandStates();
         StatusMessage = "Recent files cleared";
     }
 
@@ -458,6 +590,7 @@ public partial class MainWindowViewModel : ViewModelBase
         HasSelection = SelectedPageCount > 0;
         OnPropertyChanged(nameof(WorkspaceSubtitle));
         OnPropertyChanged(nameof(WorkspaceHint));
+        RefreshCommandStates();
         StatusMessage = HasSelection ? $"{SelectedPageCount} page(s) selected" : "Ready";
     }
 
@@ -494,7 +627,24 @@ public partial class MainWindowViewModel : ViewModelBase
         OnPropertyChanged(nameof(WorkspaceDocumentStatus));
         OnPropertyChanged(nameof(WorkspaceDocumentTitle));
         OnPropertyChanged(nameof(WorkspaceDocumentAuthor));
+        RefreshCommandStates();
         StatusMessage = $"Loaded: {document.FileName} ({document.PageCount} pages)";
+    }
+
+    private void RefreshCommandStates()
+    {
+        (OpenMultipleFilesCommand as IRelayCommand)?.NotifyCanExecuteChanged();
+        (SaveFileCommand as IRelayCommand)?.NotifyCanExecuteChanged();
+        (SaveAsFileCommand as IRelayCommand)?.NotifyCanExecuteChanged();
+        (ExportFileCommand as IRelayCommand)?.NotifyCanExecuteChanged();
+        (CloseDocumentCommand as IRelayCommand)?.NotifyCanExecuteChanged();
+        (SplitPdfCommand as IRelayCommand)?.NotifyCanExecuteChanged();
+        (CompressPdfCommand as IRelayCommand)?.NotifyCanExecuteChanged();
+        (RotatePageCommand as IRelayCommand)?.NotifyCanExecuteChanged();
+        (DeletePageCommand as IRelayCommand)?.NotifyCanExecuteChanged();
+        (ExtractPageCommand as IRelayCommand)?.NotifyCanExecuteChanged();
+        (SelectAllPagesCommand as IRelayCommand)?.NotifyCanExecuteChanged();
+        (ClearSelectionCommand as IRelayCommand)?.NotifyCanExecuteChanged();
     }
 
     private void AddRecentFile(string filePath)

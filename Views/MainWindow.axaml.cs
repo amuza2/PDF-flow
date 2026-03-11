@@ -72,6 +72,7 @@ public partial class MainWindow : Window
 
     private void Window_OnDragOver(object? sender, DragEventArgs e)
     {
+#pragma warning disable CS0618
         if (e.Data.Contains(DataFormats.Files))
         {
             e.DragEffects = DragDropEffects.Copy;
@@ -79,6 +80,7 @@ public partial class MainWindow : Window
         }
 
         e.DragEffects = DragDropEffects.None;
+#pragma warning restore CS0618
     }
 
     private async void Window_OnDrop(object? sender, DragEventArgs e)
@@ -88,7 +90,9 @@ public partial class MainWindow : Window
             return;
         }
 
+#pragma warning disable CS0618
         var files = e.Data.GetFiles();
+#pragma warning restore CS0618
         var file = files?.FirstOrDefault();
         if (file?.Path is null)
         {

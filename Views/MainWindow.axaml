@@ -35,14 +35,14 @@
                 <Menu Grid.Row="0" Background="#2D2D30" Foreground="#E0E0E0">
                     <MenuItem Header="_File" Foreground="#E0E0E0">
                         <MenuItem Header="_Open PDF..." Command="{Binding OpenFileCommand}" InputGesture="Ctrl+O"/>
-                        <MenuItem Header="Open _Multiple..."/>
+                        <MenuItem Header="Open _Multiple..." Command="{Binding OpenMultipleFilesCommand}"/>
                         <Separator/>
                         <MenuItem Header="_Save" Command="{Binding SaveFileCommand}" InputGesture="Ctrl+S"/>
-                        <MenuItem Header="Save _As..."/>
+                        <MenuItem Header="Save _As..." Command="{Binding SaveAsFileCommand}"/>
                         <MenuItem Header="_Export..." Command="{Binding ExportFileCommand}" InputGesture="Ctrl+E"/>
                         <Separator/>
                         <MenuItem Header="_Close Document" Command="{Binding CloseDocumentCommand}" InputGesture="Ctrl+W"/>
-                        <MenuItem Header="E_xit" InputGesture="Ctrl+Q"/>
+                        <MenuItem Header="E_xit" Command="{Binding ExitApplicationCommand}" InputGesture="Ctrl+Q"/>
                     </MenuItem>
                     
                     <MenuItem Header="_Edit" Foreground="#E0E0E0">
