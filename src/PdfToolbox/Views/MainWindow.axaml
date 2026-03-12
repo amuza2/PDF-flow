@@ -81,6 +81,11 @@
                         <MenuItem Header="_Stamp Pages..." Command="{Binding StampPagesCommand}"/>
                         <MenuItem Header="Add _Header/Footer..." Command="{Binding AddHeaderFooterCommand}"/>
                         <Separator/>
+                        <MenuItem Header="_Bookmark Editor..." Command="{Binding BookmarkEditorCommand}"/>
+                        <MenuItem Header="_OCR (Make Searchable)..." Command="{Binding OcrCommand}"/>
+                        <MenuItem Header="_Cleanup Scanned Document..." Command="{Binding DocumentCleanupCommand}"/>
+                        <MenuItem Header="Batch _Processing..." Command="{Binding BatchProcessingCommand}"/>
+                        <Separator/>
                         <MenuItem Header="_Images to PDF..." Command="{Binding ImagesToPdfCommand}"/>
                     </MenuItem>
                     
