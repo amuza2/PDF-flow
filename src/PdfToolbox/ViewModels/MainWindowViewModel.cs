@@ -124,6 +124,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public ICommand AddHeaderFooterCommand { get; }
     public ICommand SplitAllPagesCommand { get; }
     public ICommand OcrCommand { get; }
+    public ICommand BookmarkEditorCommand { get; }
     public ICommand UndoCommand { get; }
     public ICommand RedoCommand { get; }
     public ICommand ToggleLayerVisibilityCommand { get; }
@@ -177,6 +178,7 @@ public partial class MainWindowViewModel : ViewModelBase
         AddHeaderFooterCommand = new AsyncRelayCommand(AddHeaderFooterAsync, CanAddHeaderFooter);
         SplitAllPagesCommand = new AsyncRelayCommand(SplitAllPagesAsync, CanSplitAllPages);
         OcrCommand = new AsyncRelayCommand(OcrAsync, CanOcr);
+        BookmarkEditorCommand = new AsyncRelayCommand(BookmarkEditorAsync, CanBookmarkEditor);
         UndoCommand = new AsyncRelayCommand(UndoAsync, () => _historyService.CanUndo);
         RedoCommand = new AsyncRelayCommand(RedoAsync, () => _historyService.CanRedo);
         ToggleLayerVisibilityCommand = new RelayCommand<string>(ToggleLayerVisibility);
@@ -663,6 +665,17 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     private bool CanOcr() => IsDocumentLoaded;
+
+    private async Task BookmarkEditorAsync()
+    {
+        if (_ownerWindow == null || CurrentDocument == null) return;
+
+        var vm = new BookmarkEditorViewModel(_pdfService, CurrentDocument.FilePath, CurrentDocument.PageCount);
+        var dialog = new BookmarkEditorDialog(vm);
+        await dialog.ShowDialog(_ownerWindow);
+    }
+
+    private bool CanBookmarkEditor() => IsDocumentLoaded;
 
     private async Task SplitAllPagesAsync()
     {

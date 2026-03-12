@@ -36,4 +36,14 @@ public interface IPdfService
     /// Used for preview rendering and export with non-destructive layers.
     /// </summary>
     Task<bool> ApplyLayersAsync(string filePath, string outputPath, IList<DocumentLayer> layers);
+    
+    /// <summary>
+    /// Get all bookmarks from a PDF file
+    /// </summary>
+    Task<List<PdfBookmark>> GetBookmarksAsync(string filePath);
+    
+    /// <summary>
+    /// Save bookmarks to a PDF file
+    /// </summary>
+    Task<bool> SaveBookmarksAsync(string filePath, string outputPath, IList<PdfBookmark> bookmarks);
 }

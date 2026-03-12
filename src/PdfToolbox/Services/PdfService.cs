@@ -1237,4 +1237,124 @@ public class PdfService : IPdfService
 
         return $"{width:F0} × {height:F0} pt";
     }
+
+    public async Task<List<PdfBookmark>> GetBookmarksAsync(string filePath)
+    {
+        try
+        {
+            return await Task.Run(() =>
+            {
+                var bookmarks = new List<PdfBookmark>();
+                using var document = PdfReader.Open(filePath, PdfDocumentOpenMode.Import);
+
+                if (document.Outlines == null || document.Outlines.Count == 0)
+                    return bookmarks;
+
+                foreach (var outline in document.Outlines)
+                {
+                    var bookmark = ConvertOutlineToBookmark(outline, document, null, 0);
+                    if (bookmark != null)
+                        bookmarks.Add(bookmark);
+                }
+
+                return bookmarks;
+            });
+        }
+        catch (Exception ex)
+        {
+            LogOperationError("GetBookmarks", filePath, ex);
+            return new List<PdfBookmark>();
+        }
+    }
+
+    private PdfBookmark? ConvertOutlineToBookmark(PdfOutline outline, PdfDocument document, PdfBookmark? parent, int level)
+    {
+        try
+        {
+            var bookmark = new PdfBookmark
+            {
+                Title = outline.Title ?? "Untitled",
+                Level = level,
+                Parent = parent
+            };
+
+            // Try to get page number from destination
+            if (outline.DestinationPage != null)
+            {
+                var pageIndex = -1;
+                for (int i = 0; i < document.Pages.Count; i++)
+                {
+                    if (document.Pages[i] == outline.DestinationPage)
+                    {
+                        pageIndex = i;
+                        break;
+                    }
+                }
+                bookmark.PageNumber = pageIndex >= 0 ? pageIndex + 1 : 1;
+            }
+
+            // Process children
+            if (outline.Outlines != null && outline.Outlines.Count > 0)
+            {
+                foreach (var childOutline in outline.Outlines)
+                {
+                    var childBookmark = ConvertOutlineToBookmark(childOutline, document, bookmark, level + 1);
+                    if (childBookmark != null)
+                        bookmark.Children.Add(childBookmark);
+                }
+            }
+
+            return bookmark;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public async Task<bool> SaveBookmarksAsync(string filePath, string outputPath, IList<PdfBookmark> bookmarks)
+    {
+        try
+        {
+            return await Task.Run(() =>
+            {
+                using var document = PdfReader.Open(filePath, PdfDocumentOpenMode.Modify);
+
+                // Clear existing outlines
+                document.Outlines.Clear();
+
+                // Add new bookmarks
+                foreach (var bookmark in bookmarks)
+                {
+                    AddBookmarkToDocument(document, bookmark, document.Outlines);
+                }
+
+                document.Save(outputPath);
+                return true;
+            });
+        }
+        catch (Exception ex)
+        {
+            LogOperationError("SaveBookmarks", filePath, ex);
+            return false;
+        }
+    }
+
+    private void AddBookmarkToDocument(PdfDocument document, PdfBookmark bookmark, PdfOutlineCollection outlines)
+    {
+        try
+        {
+            var outline = outlines.Add(bookmark.Title, document.Pages[bookmark.PageNumber - 1]);
+
+            // Add children recursively
+            foreach (var child in bookmark.Children)
+            {
+                AddBookmarkToDocument(document, child, outline.Outlines);
+            }
+        }
+        catch (Exception ex)
+        {
+            Trace.TraceError($"Failed to add bookmark '{bookmark.Title}': {ex.Message}");
+        }
+    }
 }
