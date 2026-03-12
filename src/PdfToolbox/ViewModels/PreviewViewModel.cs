@@ -59,11 +59,11 @@ public partial class PreviewViewModel : ViewModelBase
             
             // Render at higher resolution for preview (300 DPI equivalent)
             // Use layers if available (filters visible in preview)
-            var visibleLayers = _layers?.Where(l => l.IsVisible).ToList();
-            if (visibleLayers?.Count > 0)
+            // _layers is already filtered to visible layers when passed to constructor
+            if (_layers != null && _layers.Count > 0)
             {
                 imageBytes = await _pdfService.RenderPageThumbnailWithLayersAsync(
-                    _filePath, CurrentPageNumber, 800, 1100, visibleLayers);
+                    _filePath, CurrentPageNumber, 800, 1100, _layers);
             }
             else
             {
