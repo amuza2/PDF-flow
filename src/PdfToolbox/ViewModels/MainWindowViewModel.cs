@@ -123,6 +123,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public ICommand StampPagesCommand { get; }
     public ICommand AddHeaderFooterCommand { get; }
     public ICommand SplitAllPagesCommand { get; }
+    public ICommand OcrCommand { get; }
     public ICommand UndoCommand { get; }
     public ICommand RedoCommand { get; }
     public ICommand ToggleLayerVisibilityCommand { get; }
@@ -175,6 +176,7 @@ public partial class MainWindowViewModel : ViewModelBase
         StampPagesCommand = new AsyncRelayCommand(StampPagesAsync, CanStampPages);
         AddHeaderFooterCommand = new AsyncRelayCommand(AddHeaderFooterAsync, CanAddHeaderFooter);
         SplitAllPagesCommand = new AsyncRelayCommand(SplitAllPagesAsync, CanSplitAllPages);
+        OcrCommand = new AsyncRelayCommand(OcrAsync, CanOcr);
         UndoCommand = new AsyncRelayCommand(UndoAsync, () => _historyService.CanUndo);
         RedoCommand = new AsyncRelayCommand(RedoAsync, () => _historyService.CanRedo);
         ToggleLayerVisibilityCommand = new RelayCommand<string>(ToggleLayerVisibility);
@@ -649,6 +651,18 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     private bool CanAddHeaderFooter() => IsDocumentLoaded;
+
+    private async Task OcrAsync()
+    {
+        if (_ownerWindow == null || CurrentDocument == null) return;
+
+        var ocrService = new OcrService(_pdfService);
+        var vm = new OcrViewModel(ocrService, CurrentDocument.FilePath);
+        var dialog = new OcrDialog(vm);
+        await dialog.ShowDialog(_ownerWindow);
+    }
+
+    private bool CanOcr() => IsDocumentLoaded;
 
     private async Task SplitAllPagesAsync()
     {
