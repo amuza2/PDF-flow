@@ -55,8 +55,21 @@ public partial class PreviewViewModel : ViewModelBase
 
         try
         {
+            byte[]? imageBytes;
+            
             // Render at higher resolution for preview (300 DPI equivalent)
-            var imageBytes = await _pdfService.RenderPageThumbnailAsync(_filePath, CurrentPageNumber, 800, 1100);
+            // Use layers if available (filters visible in preview)
+            var visibleLayers = _layers?.Where(l => l.IsVisible).ToList();
+            if (visibleLayers?.Count > 0)
+            {
+                imageBytes = await _pdfService.RenderPageThumbnailWithLayersAsync(
+                    _filePath, CurrentPageNumber, 800, 1100, visibleLayers);
+            }
+            else
+            {
+                imageBytes = await _pdfService.RenderPageThumbnailAsync(
+                    _filePath, CurrentPageNumber, 800, 1100);
+            }
             
             if (imageBytes != null)
             {
