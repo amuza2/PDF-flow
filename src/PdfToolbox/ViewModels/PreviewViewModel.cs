@@ -74,8 +74,14 @@ public partial class PreviewViewModel : ViewModelBase
             if (imageBytes != null)
             {
                 CurrentPageImage = imageBytes;
-                using var stream = new System.IO.MemoryStream(imageBytes);
+                
+                // Dispose old bitmap before creating new one
+                CurrentPageBitmap?.Dispose();
+                
+                // Create new bitmap - stream must remain open for Avalonia
+                var stream = new System.IO.MemoryStream(imageBytes);
                 CurrentPageBitmap = new Bitmap(stream);
+                
                 StatusMessage = $"Page {CurrentPageNumber} of {_totalPages}";
             }
             else
