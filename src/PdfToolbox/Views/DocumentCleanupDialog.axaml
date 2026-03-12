@@ -1,0 +1,149 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PdfToolbox.ViewModels"
+        x:Class="PdfToolbox.Views.DocumentCleanupDialog"
+        x:DataType="vm:DocumentCleanupViewModel"
+        Title="Document Cleanup - Deskew and Crop"
+        Width="600"
+        Height="500"
+        WindowStartupLocation="CenterOwner"
+        CanResize="false">
+
+    <Grid RowDefinitions="Auto,*,Auto" Background="#1E1E1E">
+        
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#252525" BorderBrush="#3A3A3A" BorderThickness="0,0,0,1" Padding="20">
+            <StackPanel Spacing="4">
+                <TextBlock Text="Document Cleanup" FontSize="18" FontWeight="Bold" Foreground="White"/>
+                <TextBlock Text="Fix skewed scans and remove white margins automatically" FontSize="12" Foreground="#B0B0B0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Main Content -->
+        <ScrollViewer Grid.Row="1" Padding="20">
+            <StackPanel Spacing="20">
+                
+                <!-- Input File -->
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Input File" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
+                    <Border Background="#252525" BorderBrush="#3A3A3A" BorderThickness="1" CornerRadius="4" Padding="12">
+                        <TextBlock Text="{Binding InputFileName}" FontSize="12" Foreground="#B0B0B0" TextWrapping="Wrap"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- Cleanup Options -->
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Cleanup Operations" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
+                    <Border Background="#252525" BorderBrush="#3A3A3A" BorderThickness="1" CornerRadius="4" Padding="16">
+                        <StackPanel Spacing="12">
+                            <CheckBox IsChecked="{Binding EnableDeskew}" Content="Deskew Pages" Foreground="White">
+                                <CheckBox.Styles>
+                                    <Style Selector="CheckBox">
+                                        <Setter Property="FontSize" Value="13"/>
+                                    </Style>
+                                </CheckBox.Styles>
+                            </CheckBox>
+                            <TextBlock Text="Automatically detect and correct skewed scanned pages" 
+                                       FontSize="11" 
+                                       Foreground="#808080" 
+                                       Margin="28,0,0,0"
+                                       TextWrapping="Wrap"/>
+                            
+                            <CheckBox IsChecked="{Binding EnableCrop}" Content="Auto-Crop Margins" Foreground="White" Margin="0,8,0,0">
+                                <CheckBox.Styles>
+                                    <Style Selector="CheckBox">
+                                        <Setter Property="FontSize" Value="13"/>
+                                    </Style>
+                                </CheckBox.Styles>
+                            </CheckBox>
+                            <TextBlock Text="Remove white margins and borders from scanned pages" 
+                                       FontSize="11" 
+                                       Foreground="#808080" 
+                                       Margin="28,0,0,0"
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Output Path -->
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Output File" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Grid.Column="0" Text="{Binding OutputPath}" IsReadOnly="True" Margin="0,0,8,0"/>
+                        <Button Grid.Column="1" Content="Browse..." Command="{Binding SelectOutputCommand}" Width="100"/>
+                    </Grid>
+                </StackPanel>
+
+                <!-- Progress -->
+                <StackPanel Spacing="8" IsVisible="{Binding IsProcessing}">
+                    <TextBlock Text="Progress" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
+                    <ProgressBar Value="{Binding Progress}" Minimum="0" Maximum="100" Height="24"/>
+                    <TextBlock Text="{Binding Progress, StringFormat='{}{0}%'}" 
+                               FontSize="12" 
+                               Foreground="#B0B0B0" 
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Status Message -->
+                <Border Background="#252525" BorderBrush="#3A3A3A" BorderThickness="1" CornerRadius="4" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Status" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
+                        <TextBlock Text="{Binding StatusMessage}" 
+                                   FontSize="12" 
+                                   Foreground="#B0B0B0" 
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Result Message -->
+                <Border Background="#1A472A" 
+                        BorderBrush="#4CAF50" 
+                        BorderThickness="1" 
+                        CornerRadius="4" 
+                        Padding="16"
+                        IsVisible="{Binding IsCompleted}">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="✓ Success" FontSize="13" FontWeight="SemiBold" Foreground="#4CAF50"/>
+                        <TextBlock Text="{Binding ResultMessage}" 
+                                   FontSize="12" 
+                                   Foreground="#B0B0B0" 
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Info Box -->
+                <Border Background="#2A2A1A" BorderBrush="#808040" BorderThickness="1" CornerRadius="4" Padding="12">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="ℹ How It Works" FontSize="12" FontWeight="SemiBold" Foreground="#E0E040"/>
+                        <TextBlock FontSize="11" Foreground="#B0B0A0" TextWrapping="Wrap">
+                            <Run Text="• Deskew: Detects and corrects tilted scanned pages"/>
+                            <LineBreak/>
+                            <Run Text="• Auto-Crop: Removes white borders and margins"/>
+                            <LineBreak/>
+                            <Run Text="• Best for: Scanned documents, photos of documents"/>
+                            <LineBreak/>
+                            <Run Text="• Processing time: Depends on page count and quality"/>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer -->
+        <Border Grid.Row="2" Background="#252525" BorderBrush="#3A3A3A" BorderThickness="0,1,0,0" Padding="20,12">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
+                <Button Content="Process Document" 
+                        Command="{Binding ProcessCommand}" 
+                        Background="#0078D4" 
+                        Foreground="White" 
+                        MinWidth="140"
+                        IsEnabled="{Binding !IsProcessing}"/>
+                <Button Content="Close" 
+                        Click="CloseButton_Click" 
+                        MinWidth="80"/>
+            </StackPanel>
+        </Border>
+
+    </Grid>
+</Window>

@@ -125,6 +125,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public ICommand SplitAllPagesCommand { get; }
     public ICommand OcrCommand { get; }
     public ICommand BookmarkEditorCommand { get; }
+    public ICommand DocumentCleanupCommand { get; }
     public ICommand UndoCommand { get; }
     public ICommand RedoCommand { get; }
     public ICommand ToggleLayerVisibilityCommand { get; }
@@ -179,6 +180,7 @@ public partial class MainWindowViewModel : ViewModelBase
         SplitAllPagesCommand = new AsyncRelayCommand(SplitAllPagesAsync, CanSplitAllPages);
         OcrCommand = new AsyncRelayCommand(OcrAsync, CanOcr);
         BookmarkEditorCommand = new AsyncRelayCommand(BookmarkEditorAsync, CanBookmarkEditor);
+        DocumentCleanupCommand = new AsyncRelayCommand(DocumentCleanupAsync, CanDocumentCleanup);
         UndoCommand = new AsyncRelayCommand(UndoAsync, () => _historyService.CanUndo);
         RedoCommand = new AsyncRelayCommand(RedoAsync, () => _historyService.CanRedo);
         ToggleLayerVisibilityCommand = new RelayCommand<string>(ToggleLayerVisibility);
@@ -676,6 +678,18 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     private bool CanBookmarkEditor() => IsDocumentLoaded;
+
+    private async Task DocumentCleanupAsync()
+    {
+        if (_ownerWindow == null || CurrentDocument == null) return;
+
+        var cleanupService = new DocumentCleanupService(_pdfService);
+        var vm = new DocumentCleanupViewModel(cleanupService, CurrentDocument.FilePath);
+        var dialog = new DocumentCleanupDialog(vm);
+        await dialog.ShowDialog(_ownerWindow);
+    }
+
+    private bool CanDocumentCleanup() => IsDocumentLoaded;
 
     private async Task SplitAllPagesAsync()
     {
