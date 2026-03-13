@@ -89,6 +89,16 @@ public class PdfService : IPdfService
         {
             return await Task.Run(() =>
             {
+                // First, get the rotation from the PDF
+                int rotation = 0;
+                using (var doc = PdfReader.Open(filePath, PdfDocumentOpenMode.Import))
+                {
+                    if (pageNumber >= 1 && pageNumber <= doc.PageCount)
+                    {
+                        rotation = (int)doc.Pages[pageNumber - 1].Rotate;
+                    }
+                }
+
                 using var library = DocLib.Instance;
                 using var docReader = library.GetDocReader(filePath, new PageDimensions(width, height));
                 using var pageReader = docReader.GetPageReader(pageNumber - 1);
@@ -106,10 +116,24 @@ public class PdfService : IPdfService
                     fixed (byte* ptr = rawBytes)
                     {
                         bitmap.InstallPixels(bitmap.Info, (IntPtr)ptr, bitmap.Info.RowBytes);
-                        using var flattened = new SKBitmap(pageWidth, pageHeight, SKColorType.Bgra8888, SKAlphaType.Opaque);
+                        
+                        // Determine output dimensions based on rotation
+                        var outputWidth = (rotation == 90 || rotation == 270) ? pageHeight : pageWidth;
+                        var outputHeight = (rotation == 90 || rotation == 270) ? pageWidth : pageHeight;
+                        
+                        using var flattened = new SKBitmap(outputWidth, outputHeight, SKColorType.Bgra8888, SKAlphaType.Opaque);
                         using (var canvas = new SKCanvas(flattened))
                         {
                             canvas.Clear(SKColors.White);
+                            
+                            // Apply rotation if needed
+                            if (rotation != 0)
+                            {
+                                canvas.Translate(outputWidth / 2f, outputHeight / 2f);
+                                canvas.RotateDegrees(-rotation); // Negative because Skia rotates clockwise
+                                canvas.Translate(-pageWidth / 2f, -pageHeight / 2f);
+                            }
+                            
                             canvas.DrawBitmap(bitmap, 0, 0);
                         }
 

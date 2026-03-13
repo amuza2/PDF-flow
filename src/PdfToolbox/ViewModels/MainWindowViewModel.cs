@@ -923,7 +923,7 @@ public partial class MainWindowViewModel : ViewModelBase
             // Get visible layers for preview
             var visibleLayers = _layerService.Layers.Where(l => l.IsVisible).ToList();
 
-            var vm = new PreviewViewModel(_pdfService, CurrentDocument.FilePath, page.PageNumber, CurrentDocument.PageCount, visibleLayers);
+            var vm = new PreviewViewModel(_pdfService, CurrentDocument.WorkingFilePath, page.PageNumber, CurrentDocument.PageCount, visibleLayers);
             var dialog = new PreviewDialog(vm);
             await dialog.ShowDialog(_ownerWindow);
         }
