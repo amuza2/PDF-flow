@@ -75,7 +75,11 @@ public partial class PreviewViewModel : ViewModelBase
             {
                 CurrentPageImage = imageBytes;
                 
+                // Force null first to ensure Avalonia detects the change
+                CurrentPageBitmap = null;
+                
                 // Dispose old bitmap before creating new one
+                // (already set to null above, but dispose if somehow still exists)
                 CurrentPageBitmap?.Dispose();
                 
                 // Create new bitmap - stream must remain open for Avalonia
