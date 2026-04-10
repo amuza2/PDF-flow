@@ -1,6 +1,7 @@
 # PDF Toolbox
 
 A modern cross-platform desktop application for PDF manipulation and document cleanup.
+<img width="1730" height="980" alt="image" src="https://github.com/user-attachments/assets/004e4ad2-6368-4190-9e81-8dc7ed3e1c4f" />
 
 ## Features
 
